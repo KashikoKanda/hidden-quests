@@ -89,6 +89,10 @@ function summarize(q) {
   const type = Object.keys(tasks)[0] || "";
   const target = (tasks[type] || {}).target || 0;
   const app = c.application || {};
+  const rewards = (((c.rewards_config || {}).rewards) || []).map((r) => ({
+    name: ((r.messages || {}).name) || "Phần thưởng",
+    type: r.type || 0,
+  }));
   return {
     id: q.id,
     name: (c.messages || {}).quest_name || app.name || q.id,
@@ -97,6 +101,8 @@ function summarize(q) {
     target,
     starts_at: c.starts_at || null,
     expires_at: c.expires_at || null,
+    rewards,
+    rewardText: rewards.map((r) => r.name).join(", "),
     mobile: Boolean(tasks.WATCH_VIDEO_ON_MOBILE) && !tasks.WATCH_VIDEO,
     traffic_raw: q.traffic_metadata_raw || null,
     traffic_sealed: q.traffic_metadata_sealed || null,
@@ -112,7 +118,12 @@ app.post("/api/login", async (req, res) => {
   }
   const sid = crypto.randomBytes(16).toString("hex");
   sessions.set(sid, { token, user: me.json });
-  res.json({ sid, profile: { id: me.json.id, username: me.json.username, global_name: me.json.global_name } });
+  const u = me.json;
+  res.json({ sid, profile: {
+    id: u.id, username: u.username, global_name: u.global_name,
+    avatar: u.avatar || null, banner: u.banner || null,
+    accent: u.accent_color || null, discriminator: u.discriminator || "0",
+  } });
 });
 
 function auth(req, res) {
@@ -146,7 +157,10 @@ app.get("/api/hidden", async (req, res) => {
       return (!exp || exp > now) && (!start || start <= now) && q.target > 0 && q.type;
     })
     .sort((a, b) => String(a.name).localeCompare(String(b.name)));
-  res.json({ profile: s.user.username, mine: myQuests.length, enrolled: myQuests.filter((q) => q.target).length, hidden, catalogSize: catalog.length });
+  res.json({ profile: {
+    id: s.user.id, username: s.user.username, global_name: s.user.global_name,
+    avatar: s.user.avatar || null, banner: s.user.banner || null, accent: s.user.accent_color || null,
+  }, mine: myQuests.length, enrolled: myQuests.filter((q) => q.target).length, hidden, catalogSize: catalog.length });
 });
 
 app.post("/api/enroll", async (req, res) => {
