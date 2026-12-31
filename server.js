@@ -7,6 +7,13 @@ const CATALOG = "https://api.discordquest.com/api/quests";
 const PORT = process.env.PORT || 8080;
 const sessions = new Map();
 
+// ── Proxy: danh sach tu env PROXY_LIST (http://user:pass@host:port, ngan cach dau phay) ──
+const PROXIES = String(process.env.PROXY_LIST || "").split(/[,\n;]/).map((x) => x.trim()).filter(Boolean);
+let proxyIdx = 0;
+const nextProxy = () => (PROXIES.length ? PROXIES[proxyIdx++ % PROXIES.length] : null);
+let ProxyAgent = null;
+try { ({ ProxyAgent } = require("undici")); } catch { ProxyAgent = null; }
+
 // Dinh danh co dinh cho MOI request (giong ban cu da chay duoc: UA client Discord, khong sp/khong fingerprint)
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) discord/1.0.9215 Chrome/138.0.7204.251 Electron/37.6.0 Safari/537.36";
 const headers = (token) => ({
@@ -24,8 +31,10 @@ const app = express();
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
-async function dapi(token, method, p, body) {
-  const r = await fetch(API + p, { method, headers: headers(token), body: body === undefined ? undefined : JSON.stringify(body) });
+async function dapi(token, method, p, body, proxyUrl) {
+  const opts = { method, headers: headers(token), body: body === undefined ? undefined : JSON.stringify(body) };
+  if (proxyUrl && ProxyAgent) opts.dispatcher = new ProxyAgent(proxyUrl);
+  const r = await fetch(API + p, opts);
   const text = await r.text();
   let json = null;
   try { json = JSON.parse(text); } catch {}
@@ -53,6 +62,7 @@ function summarize(q) {
     app: app.name || "",
     type,
     target,
+    starts_at: c.starts_at || null,
     expires_at: c.expires_at || null,
     mobile: Boolean(tasks.WATCH_VIDEO_ON_MOBILE) && !tasks.WATCH_VIDEO,
     traffic_raw: q.traffic_metadata_raw || null,
@@ -91,7 +101,8 @@ app.get("/api/hidden", async (req, res) => {
     .map(summarize)
     .filter((q) => {
       const exp = q.expires_at ? Date.parse(q.expires_at) : 0;
-      return (!exp || exp > now) && q.target > 0 && q.type;
+      const start = q.starts_at ? Date.parse(q.starts_at) : 0;
+      return (!exp || exp > now) && (!start || start <= now) && q.target > 0 && q.type;
     })
     .sort((a, b) => String(a.name).localeCompare(String(b.name)));
   res.json({ profile: s.user.username, mine: myQuests.length, enrolled: myQuests.filter((q) => q.target).length, hidden, catalogSize: catalog.length });
@@ -102,6 +113,7 @@ app.post("/api/enroll", async (req, res) => {
   const items = Array.isArray(req.body?.items) ? req.body.items : [];
   if (!items.length) return res.status(400).json({ error: "Không có quest nào để nhận." });
   const out = [];
+  const usedProxy = nextProxy();
   for (const it of items) {
     const qid = String(it.id || "");
     if (!qid) continue;
@@ -112,7 +124,7 @@ app.post("/api/enroll", async (req, res) => {
       traffic_metadata_raw: it.traffic_raw || null,
       traffic_metadata_sealed: it.traffic_sealed || null,
     };
-    const r = await dapi(s.token, "POST", `/quests/${encodeURIComponent(qid)}/enroll`, body);
+    const r = await dapi(s.token, "POST", `/quests/${encodeURIComponent(qid)}/enroll`, body, usedProxy);
     out.push({
       id: qid,
       name: it.name || qid,
@@ -122,7 +134,12 @@ app.post("/api/enroll", async (req, res) => {
     });
     await new Promise((r2) => setTimeout(r2, 900));
   }
-  res.json({ total: out.length, ok: out.filter((x) => x.ok).length, results: out });
+  res.json({ total: out.length, ok: out.filter((x) => x.ok).length, via_proxy: Boolean(usedProxy), results: out });
+});
+
+app.get("/api/proxy/status", (_req, res) => {
+  const mask = (u) => { try { const x = new URL(u); return `${x.protocol}//${x.username ? "***@" : ""}${x.hostname}:${x.port}`; } catch { return "?"; } };
+  res.json({ count: PROXIES.length, agentReady: Boolean(ProxyAgent), sample: PROXIES.slice(0, 3).map(mask) });
 });
 
 app.get("/health", (_req, res) => res.json({ ok: true, sessions: sessions.size }));
