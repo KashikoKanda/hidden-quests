@@ -141,6 +141,14 @@
     </div>
 
     <div class="grid" id="grid"></div>
+
+    <div class="card" style="margin-top:16px;padding:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong style="font-size:12.5px">Nhật ký hệ thống</strong>
+        <button class="btn ghost sm" id="btnLog">Xem nhật ký</button>
+      </div>
+      <pre id="syslog" style="display:none;margin:0;max-height:260px;overflow:auto;font-family:ui-monospace,monospace;font-size:10.5px;line-height:1.5;color:#aab3c8;white-space:pre-wrap;word-break:break-word"></pre>
+    </div>
   </section>
 </div>
 
@@ -260,7 +268,7 @@ async function run(items){
   if (state.busy || !items?.length) return;
   state.busy = true;
   $("btnAll").disabled = true;
-  let ok = 0;
+  let ok = 0, lastHealth = 0;
   for (let i = 0; i < items.length; i++){
     const it = items[i];
     setState(it.id, "Đang nhận…"); setBtn(it.id, '<span class="spinner"></span>', true);
@@ -268,6 +276,7 @@ async function run(items){
     try{
       const r = await api("/api/enroll", { sid: state.sid, items: [it] });
       const res = r.data?.results?.[0];
+      if (r.data?.health_after) lastHealth = r.data.health_after;
       if (r.ok && res?.ok){
         ok++;
         setState(it.id, `Đã nhận${res.via_proxy ? " · proxy " + res.country : ""}`, "ok");
@@ -285,7 +294,23 @@ async function run(items){
   setTimeout(()=>$("progress").style.width = "0", 500);
   state.busy = false; $("btnAll").disabled = false;
   if (items.length > 1) toast(`Nhận xong ${ok}/${items.length} quest`, ok ? "ok" : "bad");
+  if (lastHealth) toast(lastHealth === 200 ? "Token vẫn sống sau khi nhận" : `Token đã chết sau khi nhận (${lastHealth})`, lastHealth === 200 ? "ok" : "bad");
 }
+
+let logTimer = null;
+$("btnLog").onclick = async () => {
+  const el = $("syslog");
+  if (el.style.display === "none") {
+    el.style.display = "block";
+    const pull = async () => {
+      try { const r = await fetch("/api/log"); const d = await r.json();
+        el.textContent = (d.lines || []).map(x => `${x.t.slice(11,19)} ${x.kind}${x.path ? " " + x.path : ""}${x.label ? " " + x.label : ""}${x.status ? " → " + x.status : ""}${x.country ? " [" + x.country + "]" : ""}${x.via ? " " + x.via : ""}${x.msg ? " · " + x.msg : ""}`).join("\n");
+        el.scrollTop = el.scrollHeight;
+      } catch {}
+    };
+    await pull(); logTimer = setInterval(pull, 3000);
+  } else { el.style.display = "none"; clearInterval(logTimer); }
+};
 
 $("btnLogin").onclick = login;
 $("tok").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });

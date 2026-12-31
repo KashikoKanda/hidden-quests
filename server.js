@@ -7,6 +7,13 @@ const CATALOG = "https://api.discordquest.com/api/quests";
 const PORT = process.env.PORT || 8080;
 const sessions = new Map();
 
+// ── Audit log: ghi lại từng request để biết chính xác cái gì giết token ──
+const AUDIT = [];
+function audit(entry) {
+  AUDIT.push({ t: new Date().toISOString(), ...entry });
+  if (AUDIT.length > 600) AUDIT.splice(0, AUDIT.length - 600);
+}
+
 // ── Proxy: KHONG lay san. Moi quest biet quoc gia cua no, enroll thi xin 1 proxy dung quoc gia do.
 const RESI_KEY = String(process.env.RESIFACTORY_KEY || "").trim();
 const RESI_POOL = String(process.env.PROXY_POOL || "walmart_premium").trim();
@@ -58,6 +65,8 @@ async function dapi(token, method, p, body, proxyUrl) {
   const text = await r.text();
   let json = null;
   try { json = JSON.parse(text); } catch {}
+  audit({ kind: "discord", method, path: p.replace(/\/quests\/[0-9]+/, "/quests/<id>"), status: r.status,
+          via: proxyUrl ? "proxy" : "render", msg: (json && json.message) || "" });
   return { status: r.status, json, text };
 }
 
@@ -116,6 +125,7 @@ app.post("/api/login", async (req, res) => {
   if (me.status !== 200) {
     return res.status(me.status === 401 ? 401 : 502).json({ error: me.json?.message || `Discord trả ${me.status}`, code: me.json?.code });
   }
+  audit({ kind: "login", uid: me.json.id, user: me.json.username, status: 200 });
   const sid = crypto.randomBytes(16).toString("hex");
   sessions.set(sid, { token, user: me.json });
   const u = me.json;
@@ -125,6 +135,12 @@ app.post("/api/login", async (req, res) => {
     accent: u.accent_color || null, discriminator: u.discriminator || "0",
   } });
 });
+
+async function health(token, label, proxyUrl) {
+  const r = await dapi(token, "GET", "/users/@me", undefined, proxyUrl);
+  audit({ kind: "health", label, status: r.status, ok: r.status === 200 });
+  return r.status;
+}
 
 function auth(req, res) {
   const s = sessions.get(String(req.body?.sid || req.query.sid || ""));
@@ -168,6 +184,10 @@ app.post("/api/enroll", async (req, res) => {
   const items = Array.isArray(req.body?.items) ? req.body.items : [];
   if (!items.length) return res.status(400).json({ error: "Không có quest nào để nhận." });
   const out = [];
+  const firstCountry = (items.find((i) => i.country) || {}).country || null;
+  const batchProxy = firstCountry ? await proxyForCountry(firstCountry) : null;
+  audit({ kind: "batch_start", country: firstCountry || "GLOBAL", batchProxy: batchProxy ? "co" : "khong" });
+  const before = await health(s.token, "trước khi nhận", batchProxy);
   for (const it of items) {
     const qid = String(it.id || "");
     if (!qid) continue;
@@ -180,6 +200,7 @@ app.post("/api/enroll", async (req, res) => {
     };
     let px = null;
     if (it.country) { try { px = await proxyForCountry(it.country); } catch { px = null; } }
+    audit({ kind: "enroll", quest: qid, name: it.name, country: it.country || "GLOBAL", proxy: px ? "co" : "khong", location: body.location });
     const r = await dapi(s.token, "POST", `/quests/${encodeURIComponent(qid)}/enroll`, body, px);
     out.push({
       id: qid,
@@ -192,12 +213,16 @@ app.post("/api/enroll", async (req, res) => {
     });
     await new Promise((r2) => setTimeout(r2, 900));
   }
-  res.json({ total: out.length, ok: out.filter((x) => x.ok).length, results: out });
+  const after = await health(s.token, "sau khi nhận", batchProxy);
+  audit({ kind: "batch", total: out.length, ok: out.filter((x) => x.ok).length, health_before: before, health_after: after });
+  res.json({ total: out.length, ok: out.filter((x) => x.ok).length, health_before: before, health_after: after, results: out });
 });
 
 app.get("/api/proxy/status", (_req, res) => {
   res.json({ mode: "on-demand theo quốc gia", keyReady: Boolean(RESI_KEY), pool: RESI_POOL, agentReady: Boolean(ProxyAgent) });
 });
+
+app.get("/api/log", (_req, res) => res.json({ lines: AUDIT.slice(-200) }));
 
 app.get("/health", (_req, res) => res.json({ ok: true, sessions: sessions.size }));
 app.get("*", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
