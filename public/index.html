@@ -23,7 +23,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .who{font-size:12.5px;color:var(--ok)}
 </style></head><body><div class="wrap">
 <h1>Quest Ẩn</h1>
-<div class="sub">Chỉ hiện quest ẩn còn khả dụng (đã mở, chưa hết hạn, có target) và tài khoản chưa nhận. Đăng nhập bằng token Discord.</div>
+<div class="sub">Chỉ hiện quest ẩn còn khả dụng. Mỗi quest nhận bằng proxy đúng quốc gia của nó, xin tại thời điểm nhận chứ không lấy sẵn.</div>
 
 <div class="card">
   <input id="tok" placeholder="Dán token Discord (token trần)" />
@@ -58,7 +58,7 @@ function render(){
   $("list").innerHTML=list.slice(0,120).map(q=>`<div class="q">
     <div style="flex:1;min-width:0">
       <div class="qname">${esc(q.name)}</div>
-      <div class="qmeta">${esc(q.app)} · ${esc(q.type)} · ${q.target}s${q.expires_at?" · hạn "+esc(q.expires_at.slice(0,10)):""}</div>
+      <div class="qmeta">${esc(q.app)} · ${esc(q.type)} · ${q.target}s · <b style="color:${q.country?"#7de7f7":"#8b93a7"}">${esc(q.country || "GLOBAL")}</b>${q.expires_at?" · hạn "+esc(q.expires_at.slice(0,10)):""}</div>
     </div>
     <button class="ghost" style="padding:6px 11px;font-size:11.5px" data-id="${q.id}">Nhận</button>
   </div>`).join("");
@@ -99,7 +99,7 @@ async function enroll(items){
     const r=await fetch("/api/enroll",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({sid:SID,items})});
     const d=await r.json();
     if(!r.ok){log("Lỗi: "+(d.error||r.status));return;}
-    for(const x of d.results||[]) log(`${x.ok?"✓":"✗"} ${x.name} — ${x.status} ${x.message}`);
+    for(const x of d.results||[]) log(`${x.ok?"✓":"✗"} ${x.name} [${x.country}${x.via_proxy?" · proxy":""}] — ${x.status} ${x.message}`);
     log(`Xong: ${d.ok}/${d.total} quest nhận được.`);
     const ids=new Set((d.results||[]).filter(x=>x.ok).map(x=>x.id));
     ITEMS=ITEMS.filter(q=>!ids.has(q.id)); render();

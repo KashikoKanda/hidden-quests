@@ -7,12 +7,32 @@ const CATALOG = "https://api.discordquest.com/api/quests";
 const PORT = process.env.PORT || 8080;
 const sessions = new Map();
 
-// ── Proxy: danh sach tu env PROXY_LIST (http://user:pass@host:port, ngan cach dau phay) ──
-const PROXIES = String(process.env.PROXY_LIST || "").split(/[,\n;]/).map((x) => x.trim()).filter(Boolean);
-let proxyIdx = 0;
-const nextProxy = () => (PROXIES.length ? PROXIES[proxyIdx++ % PROXIES.length] : null);
+// ── Proxy: KHONG lay san. Moi quest biet quoc gia cua no, enroll thi xin 1 proxy dung quoc gia do.
+const RESI_KEY = String(process.env.RESIFACTORY_KEY || "").trim();
+const RESI_POOL = String(process.env.PROXY_POOL || "walmart_premium").trim();
 let ProxyAgent = null;
 try { ({ ProxyAgent } = require("undici")); } catch { ProxyAgent = null; }
+
+async function proxyForCountry(cc) {
+  if (!cc || !RESI_KEY || !ProxyAgent) return null;
+  const r = await fetch("https://resifactory.net/api/v1/proxies", {
+    method: "POST",
+    headers: {
+      authorization: "Bearer " + RESI_KEY,
+      "content-type": "application/json",
+      "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/138.0.0.0",
+      origin: "https://resifactory.net",
+      referer: "https://resifactory.net/",
+    },
+    body: JSON.stringify({ pool: RESI_POOL, country: String(cc).toLowerCase(), quantity: 1, format: "list" }),
+  });
+  const d = await r.json().catch(() => null);
+  const line = String(d?.proxies || "").split("\n").map((x) => x.trim()).filter(Boolean)[0];
+  if (!line || d?.is_demo) return null;
+  const [host, port, user, ...pw] = line.split(":");
+  if (!host || !port || !user) return null;
+  return `http://${user}:${pw.join(":")}@${host}:${port}`;
+}
 
 // Dinh danh co dinh cho MOI request (giong ban cu da chay duoc: UA client Discord, khong sp/khong fingerprint)
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) discord/1.0.9215 Chrome/138.0.7204.251 Electron/37.6.0 Safari/537.36";
@@ -39,6 +59,19 @@ async function dapi(token, method, p, body, proxyUrl) {
   let json = null;
   try { json = JSON.parse(text); } catch {}
   return { status: r.status, json, text };
+}
+
+let regionsCache = { at: 0, map: {} };
+async function getRegions() {
+  if (Date.now() - regionsCache.at < 5 * 60_000 && Object.keys(regionsCache.map).length) return regionsCache.map;
+  try {
+    const r = await fetch("https://api.discordquest.com/api/regions", { headers: { accept: "application/json" } });
+    const d = await r.json();
+    const map = {};
+    for (const q of d.quests || []) map[String(q.id)] = { global: !!q.is_global, include: q.regions?.include || [], exclude: q.regions?.exclude || [] };
+    regionsCache = { at: Date.now(), map };
+  } catch { regionsCache = { at: Date.now(), map: {} }; }
+  return regionsCache.map;
 }
 
 let catalogCache = { at: 0, list: [] };
@@ -95,10 +128,18 @@ app.get("/api/hidden", async (req, res) => {
   const myQuests = (mine.json.quests || []).map(summarize);
   const mineIds = new Set(myQuests.map((q) => q.id));
   const catalog = await getCatalog();
+  const regions = await getRegions();
   const now = Date.now();
   const hidden = catalog
     .filter((q) => q && q.id && !mineIds.has(q.id))
-    .map(summarize)
+    .map((q) => {
+      const r = regions[String(q.id)] || {};
+      const item = summarize(q);
+      item.global = !!r.global;
+      item.country = (!r.global && r.include && r.include.length) ? String(r.include[0]).toUpperCase() : null;
+      item.exclude = r.exclude || [];
+      return item;
+    })
     .filter((q) => {
       const exp = q.expires_at ? Date.parse(q.expires_at) : 0;
       const start = q.starts_at ? Date.parse(q.starts_at) : 0;
@@ -113,7 +154,6 @@ app.post("/api/enroll", async (req, res) => {
   const items = Array.isArray(req.body?.items) ? req.body.items : [];
   if (!items.length) return res.status(400).json({ error: "Không có quest nào để nhận." });
   const out = [];
-  const usedProxy = nextProxy();
   for (const it of items) {
     const qid = String(it.id || "");
     if (!qid) continue;
@@ -124,22 +164,25 @@ app.post("/api/enroll", async (req, res) => {
       traffic_metadata_raw: it.traffic_raw || null,
       traffic_metadata_sealed: it.traffic_sealed || null,
     };
-    const r = await dapi(s.token, "POST", `/quests/${encodeURIComponent(qid)}/enroll`, body, usedProxy);
+    let px = null;
+    if (it.country) { try { px = await proxyForCountry(it.country); } catch { px = null; } }
+    const r = await dapi(s.token, "POST", `/quests/${encodeURIComponent(qid)}/enroll`, body, px);
     out.push({
       id: qid,
       name: it.name || qid,
       ok: r.status === 200 || r.status === 204,
       status: r.status,
+      country: it.country || "GLOBAL",
+      via_proxy: Boolean(px),
       message: r.json?.message || (r.status === 200 ? "Đã nhận" : r.text.slice(0, 120)),
     });
     await new Promise((r2) => setTimeout(r2, 900));
   }
-  res.json({ total: out.length, ok: out.filter((x) => x.ok).length, via_proxy: Boolean(usedProxy), results: out });
+  res.json({ total: out.length, ok: out.filter((x) => x.ok).length, results: out });
 });
 
 app.get("/api/proxy/status", (_req, res) => {
-  const mask = (u) => { try { const x = new URL(u); return `${x.protocol}//${x.username ? "***@" : ""}${x.hostname}:${x.port}`; } catch { return "?"; } };
-  res.json({ count: PROXIES.length, agentReady: Boolean(ProxyAgent), sample: PROXIES.slice(0, 3).map(mask) });
+  res.json({ mode: "on-demand theo quốc gia", keyReady: Boolean(RESI_KEY), pool: RESI_POOL, agentReady: Boolean(ProxyAgent) });
 });
 
 app.get("/health", (_req, res) => res.json({ ok: true, sessions: sessions.size }));
