@@ -100,8 +100,19 @@
     <div class="field">
       <input id="tok" type="password" placeholder="Dán token Discord (token trần)" autocomplete="off" spellcheck="false"/>
     </div>
+    <div class="field">
+      <select id="country" style="width:100%;background:#0c0e14;color:#e9ebf2;border:1px solid #242838;border-radius:12px;padding:12px 14px;font-size:12.5px;outline:none">
+        <option value="us">Hoa Kỳ (US) — qua proxy US</option>
+        <option value="gb">Anh (UK)</option>
+        <option value="ca">Canada (CA)</option>
+        <option value="de">Đức (DE)</option>
+        <option value="fr">Pháp (FR)</option>
+        <option value="es">Tây Ban Nha (ES)</option>
+        <option value="direct">Không proxy — đi thẳng IP server</option>
+      </select>
+    </div>
     <button class="btn full" id="btnLogin">Đăng nhập</button>
-    <div class="hint">Token chỉ dùng để đọc quest và gửi lệnh nhận, không lưu ra file. Nếu tab Discord còn mở, hãy đóng lại trước khi nhận để tránh cùng token sống ở hai nơi.</div>
+    <div class="hint">Một phiên dùng đúng MỘT IP: mọi request (đăng nhập, tải quest, nhận) đều đi qua proxy của nước bạn chọn. Đổi IP giữa chừng chính là thứ làm token bị thu hồi, nên web sẽ bỏ qua quest của nước khác thay vì nhảy IP.</div>
   </section>
 
   <!-- DASHBOARD -->
@@ -132,7 +143,8 @@
         <input id="q" type="text" placeholder="Tìm quest hoặc game..." />
       </div>
       <div class="chips" id="chips">
-        <div class="chip on" data-f="all">Tất cả</div>
+        <div class="chip on" data-f="ok">Nhận được</div>
+        <div class="chip" data-f="all">Tất cả</div>
         <div class="chip" data-f="gift">Có quà</div>
         <div class="chip" data-f="geo">Khoá vùng</div>
         <div class="chip" data-f="global">Global</div>
@@ -182,6 +194,7 @@ function skeletons(n=6){
 function filtered(){
   const q = state.q.trim().toLowerCase();
   return state.items.filter(it => {
+    if (state.filter === "ok" && !it.allowed) return false;
     if (state.filter === "gift" && !it.rewards?.length) return false;
     if (state.filter === "geo" && !it.country) return false;
     if (state.filter === "global" && it.country) return false;
@@ -201,7 +214,7 @@ function render(){
           <div class="q-name">${esc(it.name)}</div>
           <div class="q-app">${esc(it.app || "—")}</div>
         </div>
-        <span class="tag ${it.country?"geo":"glob"}">${esc(it.country || "GLOBAL")}</span>
+        <span class="tag ${it.allowed ? (it.country?"geo":"glob") : "time"}">${esc(it.country || "GLOBAL")}${it.allowed ? "" : " · khác phiên"}</span>
       </div>
       <div class="tags">
         <span class="tag">${esc(it.type || "?")}</span>
@@ -210,8 +223,8 @@ function render(){
       </div>
       ${it.rewards?.length ? `<div class="gift">${it.rewards.slice(0,3).map(r=>`<span>🎁 ${esc(r.name)}</span>`).join("")}</div>` : ""}
       <div class="q-foot">
-        <span class="state" data-state="${it.id}">Sẵn sàng</span>
-        <button class="btn sm" data-go="${it.id}">Nhận</button>
+        <span class="state" data-state="${it.id}">${it.allowed ? "Sẵn sàng" : "Cần phiên nước " + esc(it.country)}</span>
+        <button class="btn sm" data-go="${it.id}" ${it.allowed ? "" : "disabled"}>Nhận</button>
       </div>
     </div>`).join("");
   $("grid").querySelectorAll("[data-go]").forEach(b => b.onclick = () => run([state.items.find(x => x.id === b.dataset.go)]));
@@ -231,7 +244,7 @@ async function login(){
   if (!token) return toast("Dán token trước đã.", "bad");
   const b = $("btnLogin"); b.disabled = true; b.innerHTML = '<span class="spinner"></span> Đang đăng nhập';
   try{
-    const r = await api("/api/login", { token });
+    const r = await api("/api/login", { token, country: $("country").value });
     if (!r.ok){ toast(r.data?.error || `Lỗi ${r.status}`, "bad"); return; }
     state.sid = r.data.sid; state.profile = r.data.profile;
     $("loginView").style.display = "none"; $("dashView").style.display = "block";
@@ -241,7 +254,8 @@ async function login(){
     $("whoId").textContent = `@${p.username} · ${p.id}`;
     const bn = bannerUrl(p.id, p.banner);
     $("heroBg").style.backgroundImage = bn ? `url(${bn})` : "linear-gradient(120deg,#232a52,#3a2350 60%,#1a2b3d)";
-    toast("Đã kết nối " + (p.global_name || p.username), "ok");
+    state.country = r.data.country; state.viaProxy = r.data.via_proxy;
+    toast(`Đã kết nối ${p.global_name || p.username} · ${String(r.data.country).toUpperCase()}${r.data.via_proxy ? " qua proxy" : " trực tiếp"}`, "ok");
     await load();
   } catch(e){ toast("Lỗi mạng: " + e.message, "bad"); }
   finally { b.disabled = false; b.textContent = "Đăng nhập"; }
@@ -315,7 +329,7 @@ $("btnLog").onclick = async () => {
 $("btnLogin").onclick = login;
 $("tok").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
 $("btnReload").onclick = load;
-$("btnAll").onclick = () => run(filtered().slice(0, 60));
+$("btnAll").onclick = () => run(filtered().filter(x => x.allowed).slice(0, 60));
 $("q").oninput = (e) => { state.q = e.target.value; render(); };
 $("chips").onclick = (e) => {
   const c = e.target.closest(".chip"); if (!c) return;

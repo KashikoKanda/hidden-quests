@@ -120,27 +120,33 @@ function summarize(q) {
 
 app.post("/api/login", async (req, res) => {
   const token = String(req.body?.token || "").trim();
+  const country = String(req.body?.country || "").trim().toLowerCase();
   if (!token) return res.status(400).json({ error: "Dán token Discord vào." });
-  const me = await dapi(token, "GET", "/users/@me");
-  if (me.status !== 200) {
-    return res.status(me.status === 401 ? 401 : 502).json({ error: me.json?.message || `Discord trả ${me.status}`, code: me.json?.code });
+
+  // MỘT PHIÊN = MỘT IP. Chọn nước ngay từ login và giữ đúng proxy đó cho mọi request.
+  let proxy = null;
+  if (country && country !== "direct") {
+    try { proxy = await proxyForCountry(country); } catch { proxy = null; }
+    if (!proxy) return res.status(502).json({ error: `Không lấy được proxy cho ${country.toUpperCase()}. Kiểm lại key/pool ResiFactory.` });
   }
-  audit({ kind: "login", uid: me.json.id, user: me.json.username, status: 200 });
+  const me = await dapi(token, "GET", "/users/@me", undefined, proxy);
+  if (me.status !== 200) {
+    return res.status(me.status === 401 ? 401 : 502).json({
+      error: me.json?.message || `Discord trả ${me.status}`,
+      code: me.json?.code,
+      hint: proxy ? "Request này đã đi qua proxy của nước đã chọn." : "Request này đi thẳng từ IP server.",
+    });
+  }
+  audit({ kind: "login", uid: me.json.id, user: me.json.username, status: 200, country: country || "direct", via: proxy ? "proxy" : "render" });
   const sid = crypto.randomBytes(16).toString("hex");
-  sessions.set(sid, { token, user: me.json });
+  sessions.set(sid, { token, user: me.json, country: country || "direct", proxy });
   const u = me.json;
-  res.json({ sid, profile: {
+  res.json({ sid, country: country || "direct", via_proxy: Boolean(proxy), profile: {
     id: u.id, username: u.username, global_name: u.global_name,
     avatar: u.avatar || null, banner: u.banner || null,
     accent: u.accent_color || null, discriminator: u.discriminator || "0",
   } });
 });
-
-async function health(token, label, proxyUrl) {
-  const r = await dapi(token, "GET", "/users/@me", undefined, proxyUrl);
-  audit({ kind: "health", label, status: r.status, ok: r.status === 200 });
-  return r.status;
-}
 
 function auth(req, res) {
   const s = sessions.get(String(req.body?.sid || req.query.sid || ""));
@@ -150,7 +156,7 @@ function auth(req, res) {
 
 app.get("/api/hidden", async (req, res) => {
   const s = auth(req, res); if (!s) return;
-  const mine = await dapi(s.token, "GET", "/quests/@me");
+  const mine = await dapi(s.token, "GET", "/quests/@me", undefined, s.proxy);
   if (mine.status !== 200) return res.status(mine.status).json({ error: mine.json?.message || `Discord trả ${mine.status}` });
   const myQuests = (mine.json.quests || []).map(summarize);
   const mineIds = new Set(myQuests.map((q) => q.id));
@@ -165,6 +171,8 @@ app.get("/api/hidden", async (req, res) => {
       item.global = !!r.global;
       item.country = (!r.global && r.include && r.include.length) ? String(r.include[0]).toUpperCase() : null;
       item.exclude = r.exclude || [];
+      const sc = String(s.country || "direct").toLowerCase();
+      item.allowed = !item.country || sc === "direct" || item.country.toLowerCase() === sc;
       return item;
     })
     .filter((q) => {
@@ -173,7 +181,7 @@ app.get("/api/hidden", async (req, res) => {
       return (!exp || exp > now) && (!start || start <= now) && q.target > 0 && q.type;
     })
     .sort((a, b) => String(a.name).localeCompare(String(b.name)));
-  res.json({ profile: {
+  res.json({ country: s.country || "direct", via_proxy: Boolean(s.proxy), profile: {
     id: s.user.id, username: s.user.username, global_name: s.user.global_name,
     avatar: s.user.avatar || null, banner: s.user.banner || null, accent: s.user.accent_color || null,
   }, mine: myQuests.length, enrolled: myQuests.filter((q) => q.target).length, hidden, catalogSize: catalog.length });
@@ -184,9 +192,9 @@ app.post("/api/enroll", async (req, res) => {
   const items = Array.isArray(req.body?.items) ? req.body.items : [];
   if (!items.length) return res.status(400).json({ error: "Không có quest nào để nhận." });
   const out = [];
-  const firstCountry = (items.find((i) => i.country) || {}).country || null;
-  const batchProxy = firstCountry ? await proxyForCountry(firstCountry) : null;
-  audit({ kind: "batch_start", country: firstCountry || "GLOBAL", batchProxy: batchProxy ? "co" : "khong" });
+  // Mọi request của lượt này dùng ĐÚNG một proxy của phiên, không nhảy nước giữa chừng.
+  const batchProxy = s.proxy || null;
+  audit({ kind: "batch_start", country: s.country || "direct", batchProxy: batchProxy ? "co" : "khong" });
   const before = await health(s.token, "trước khi nhận", batchProxy);
   for (const it of items) {
     const qid = String(it.id || "");
@@ -198,8 +206,12 @@ app.post("/api/enroll", async (req, res) => {
       traffic_metadata_raw: it.traffic_raw || null,
       traffic_metadata_sealed: it.traffic_sealed || null,
     };
-    let px = null;
-    if (it.country) { try { px = await proxyForCountry(it.country); } catch { px = null; } }
+    const sc = String(s.country || "direct").toLowerCase();
+    if (it.country && sc !== "direct" && it.country.toLowerCase() !== sc) {
+      out.push({ id: qid, name: it.name, ok: false, status: 0, country: it.country, via_proxy: false, message: `Quest của ${it.country}, phiên này đang ở ${sc.toUpperCase()} — bỏ qua để không đổi IP` });
+      continue;
+    }
+    const px = batchProxy;
     audit({ kind: "enroll", quest: qid, name: it.name, country: it.country || "GLOBAL", proxy: px ? "co" : "khong", location: body.location });
     const r = await dapi(s.token, "POST", `/quests/${encodeURIComponent(qid)}/enroll`, body, px);
     out.push({
