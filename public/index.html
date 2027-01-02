@@ -125,6 +125,7 @@
         <div style="flex:1;min-width:0">
           <div class="who-name" id="whoName">—</div>
           <div class="who-id" id="whoId">—</div>
+          <div class="who-id" id="whoIdentity" style="color:#7de7f7;margin-top:2px"></div>
           <div class="stats">
             <div class="stat">Quest ẩn<b id="stHidden">0</b></div>
             <div class="stat">Đã có sẵn<b id="stMine">0</b></div>
@@ -252,6 +253,7 @@ async function login(){
     $("avatar").src = avatarUrl(p.id, p.avatar);
     $("whoName").textContent = p.global_name || p.username;
     $("whoId").textContent = `@${p.username} · ${p.id}`;
+    $("whoIdentity").textContent = r.data.identity === "1:1 thiet bi" ? "Định danh: 1:1 thiết bị (khối Console)" : "Định danh: client Discord cố định";
     const bn = bannerUrl(p.id, p.banner);
     $("heroBg").style.backgroundImage = bn ? `url(${bn})` : "linear-gradient(120deg,#232a52,#3a2350 60%,#1a2b3d)";
     state.country = r.data.country; state.viaProxy = r.data.via_proxy;

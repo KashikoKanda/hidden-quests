@@ -41,25 +41,66 @@ async function proxyForCountry(cc) {
   return `http://${user}:${pw.join(":")}@${host}:${port}`;
 }
 
-// Dinh danh co dinh cho MOI request (giong ban cu da chay duoc: UA client Discord, khong sp/khong fingerprint)
+// Dinh danh: neu owner dan KHOI JSON Console thi dung DUNG 1:1 (ua/sp/fp/ii/al/l/tz),
+// neu chi co token tran thi dung bo client Discord co dinh nhu ban cu.
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) discord/1.0.9215 Chrome/138.0.7204.251 Electron/37.6.0 Safari/537.36";
-const headers = (token) => ({
-  authorization: String(token || "").replace(/^Bot\s+/i, "").trim(),
-  "content-type": "application/json",
-  accept: "*/*",
-  "accept-language": "en-US",
-  "user-agent": UA,
-  "x-discord-locale": "en-US",
-  "x-discord-timezone": "Asia/Saigon",
-  "x-debug-options": "bugReporterEnabled",
-});
+
+function parseIdentity(raw) {
+  const str = String(raw || "").trim();
+  if (!str) return null;
+  if (str.startsWith("{")) {
+    let j;
+    try { j = JSON.parse(str); } catch { return null; }
+    const tok = String(j.t || j.token || "").trim().replace(/^Bot\s+/i, "");
+    if (!tok) return null;
+    const r = j.raw || {};
+    return {
+      token: tok,
+      oneToOne: true,
+      ua: j.ua || null,
+      al: j.al || j.als || null,
+      l: j.l || null,
+      tz: j.tz || null,
+      sp: j.sp || r["x-super-properties"] || null,
+      fp: j.fp || r["x-fingerprint"] || null,
+      ii: j.ii || r["x-installation-id"] || null,
+      dbg: j.dbg || r["x-debug-options"] || null,
+    };
+  }
+  return { token: str.replace(/^Bot\s+/i, ""), oneToOne: false };
+}
+
+function headers(ident) {
+  const id = typeof ident === "string" ? { token: ident } : (ident || {});
+  const h = {
+    authorization: String(id.token || "").replace(/^Bot\s+/i, "").trim(),
+    "content-type": "application/json",
+    accept: "*/*",
+    "accept-language": id.oneToOne && id.al ? id.al : "en-US",
+    "user-agent": id.oneToOne && id.ua ? id.ua : UA,
+    "x-discord-locale": id.oneToOne && id.l ? id.l : "en-US",
+    "x-discord-timezone": id.oneToOne && id.tz ? id.tz : "Asia/Saigon",
+    "x-debug-options": (id.oneToOne && id.dbg) ? id.dbg : "bugReporterEnabled",
+  };
+  // 1:1: chi gui sp/fp/ii khi khoi Console THAT SU co, khong tu sinh
+  if (id.oneToOne && id.sp) h["x-super-properties"] = id.sp;
+  if (id.oneToOne && id.fp) h["x-fingerprint"] = id.fp;
+  if (id.oneToOne && id.ii) h["x-installation-id"] = id.ii;
+  return h;
+}
 
 const app = express();
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
-async function dapi(token, method, p, body, proxyUrl) {
-  const opts = { method, headers: headers(token), body: body === undefined ? undefined : JSON.stringify(body) };
+async function health(ident, label, proxyUrl) {
+  const r = await dapi(ident, "GET", "/users/@me", undefined, proxyUrl);
+  audit({ kind: "health", label, status: r.status, via: proxyUrl ? "proxy" : "render", msg: (r.json && r.json.message) || "" });
+  return r.status;
+}
+
+async function dapi(ident, method, p, body, proxyUrl) {
+  const opts = { method, headers: headers(ident), body: body === undefined ? undefined : JSON.stringify(body) };
   if (proxyUrl && ProxyAgent) opts.dispatcher = new ProxyAgent(proxyUrl);
   const r = await fetch(API + p, opts);
   const text = await r.text();
@@ -119,9 +160,9 @@ function summarize(q) {
 }
 
 app.post("/api/login", async (req, res) => {
-  const token = String(req.body?.token || "").trim();
+  const ident = parseIdentity(req.body?.token);
   const country = String(req.body?.country || "").trim().toLowerCase();
-  if (!token) return res.status(400).json({ error: "Dán token Discord vào." });
+  if (!ident) return res.status(400).json({ error: "Dán token Discord hoặc khối JSON Console vào." });
 
   // MỘT PHIÊN = MỘT IP. Chọn nước ngay từ login và giữ đúng proxy đó cho mọi request.
   let proxy = null;
@@ -129,7 +170,7 @@ app.post("/api/login", async (req, res) => {
     try { proxy = await proxyForCountry(country); } catch { proxy = null; }
     if (!proxy) return res.status(502).json({ error: `Không lấy được proxy cho ${country.toUpperCase()}. Kiểm lại key/pool ResiFactory.` });
   }
-  const me = await dapi(token, "GET", "/users/@me", undefined, proxy);
+  const me = await dapi(ident, "GET", "/users/@me", undefined, proxy);
   if (me.status !== 200) {
     return res.status(me.status === 401 ? 401 : 502).json({
       error: me.json?.message || `Discord trả ${me.status}`,
@@ -137,11 +178,12 @@ app.post("/api/login", async (req, res) => {
       hint: proxy ? "Request này đã đi qua proxy của nước đã chọn." : "Request này đi thẳng từ IP server.",
     });
   }
-  audit({ kind: "login", uid: me.json.id, user: me.json.username, status: 200, country: country || "direct", via: proxy ? "proxy" : "render" });
+  audit({ kind: "login", uid: me.json.id, user: me.json.username, status: 200, country: country || "direct",
+          via: proxy ? "proxy" : "render", identity: ident.oneToOne ? "1:1 thiet bi" : "client co dinh" });
   const sid = crypto.randomBytes(16).toString("hex");
-  sessions.set(sid, { token, user: me.json, country: country || "direct", proxy });
+  sessions.set(sid, { ident, user: me.json, country: country || "direct", proxy });
   const u = me.json;
-  res.json({ sid, country: country || "direct", via_proxy: Boolean(proxy), profile: {
+  res.json({ sid, country: country || "direct", via_proxy: Boolean(proxy), identity: ident.oneToOne ? "1:1 thiet bi" : "client co dinh", profile: {
     id: u.id, username: u.username, global_name: u.global_name,
     avatar: u.avatar || null, banner: u.banner || null,
     accent: u.accent_color || null, discriminator: u.discriminator || "0",
@@ -156,7 +198,7 @@ function auth(req, res) {
 
 app.get("/api/hidden", async (req, res) => {
   const s = auth(req, res); if (!s) return;
-  const mine = await dapi(s.token, "GET", "/quests/@me", undefined, s.proxy);
+  const mine = await dapi(s.ident, "GET", "/quests/@me", undefined, s.proxy);
   if (mine.status !== 200) return res.status(mine.status).json({ error: mine.json?.message || `Discord trả ${mine.status}` });
   const myQuests = (mine.json.quests || []).map(summarize);
   const mineIds = new Set(myQuests.map((q) => q.id));
@@ -181,7 +223,7 @@ app.get("/api/hidden", async (req, res) => {
       return (!exp || exp > now) && (!start || start <= now) && q.target > 0 && q.type;
     })
     .sort((a, b) => String(a.name).localeCompare(String(b.name)));
-  res.json({ country: s.country || "direct", via_proxy: Boolean(s.proxy), profile: {
+  res.json({ country: s.country || "direct", via_proxy: Boolean(s.proxy), identity: s.ident && s.ident.oneToOne ? "1:1 thiet bi" : "client co dinh", profile: {
     id: s.user.id, username: s.user.username, global_name: s.user.global_name,
     avatar: s.user.avatar || null, banner: s.user.banner || null, accent: s.user.accent_color || null,
   }, mine: myQuests.length, enrolled: myQuests.filter((q) => q.target).length, hidden, catalogSize: catalog.length });
@@ -195,7 +237,7 @@ app.post("/api/enroll", async (req, res) => {
   // Mọi request của lượt này dùng ĐÚNG một proxy của phiên, không nhảy nước giữa chừng.
   const batchProxy = s.proxy || null;
   audit({ kind: "batch_start", country: s.country || "direct", batchProxy: batchProxy ? "co" : "khong" });
-  const before = await health(s.token, "trước khi nhận", batchProxy);
+  const before = await health(s.ident, "trước khi nhận", batchProxy);
   for (const it of items) {
     const qid = String(it.id || "");
     if (!qid) continue;
@@ -213,7 +255,7 @@ app.post("/api/enroll", async (req, res) => {
     }
     const px = batchProxy;
     audit({ kind: "enroll", quest: qid, name: it.name, country: it.country || "GLOBAL", proxy: px ? "co" : "khong", location: body.location });
-    const r = await dapi(s.token, "POST", `/quests/${encodeURIComponent(qid)}/enroll`, body, px);
+    const r = await dapi(s.ident, "POST", `/quests/${encodeURIComponent(qid)}/enroll`, body, px);
     out.push({
       id: qid,
       name: it.name || qid,
@@ -225,7 +267,7 @@ app.post("/api/enroll", async (req, res) => {
     });
     await new Promise((r2) => setTimeout(r2, 900));
   }
-  const after = await health(s.token, "sau khi nhận", batchProxy);
+  const after = await health(s.ident, "sau khi nhận", batchProxy);
   audit({ kind: "batch", total: out.length, ok: out.filter((x) => x.ok).length, health_before: before, health_after: after });
   res.json({ total: out.length, ok: out.filter((x) => x.ok).length, health_before: before, health_after: after, results: out });
 });
