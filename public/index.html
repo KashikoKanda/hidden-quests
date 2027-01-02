@@ -1,172 +1,393 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#08051d">
-<title>Hidden Quest — Cosmic Portal</title>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="theme-color" content="#08060f"/>
+<title>Hidden Quest — Dashboard</title>
 <style>
-:root{--bg:#07051a;--panel:rgba(19,14,55,.78);--line:rgba(151,112,255,.28);--purple:#9855ff;--cyan:#48d9ff;--text:#f7f3ff;--muted:#aaa2ca;--pink:#e879ff;--ok:#3dd68c;--bad:#f6606f;--warn:#f5c451}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(ellipse at 50% 28%,#26105b 0,transparent 35%),radial-gradient(ellipse at 90% 5%,#17145a 0,transparent 32%),var(--bg);min-height:100vh;overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(#bda8ff 1px,transparent 1px);background-size:62px 62px;mask-image:linear-gradient(to bottom,#000,transparent 85%)}
-button,input{font:inherit}button{cursor:pointer;color:inherit}
-.shell{max-width:1500px;margin:auto;padding:18px 26px 40px;position:relative}
-.top{height:66px;display:flex;align-items:center;gap:28px;border-bottom:1px solid rgba(165,130,255,.13);margin-bottom:26px}
-.brand{display:flex;align-items:center;gap:11px;font-weight:850;font-size:19px;letter-spacing:.2px;white-space:nowrap}
-.brand-orb{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,#fff,#a88aff 20%,#5421c5 55%,#0c174d 76%);box-shadow:0 0 24px #874aff;font-size:20px}
-.brand .muted{font-size:10px;letter-spacing:2px}
-.nav{display:flex;gap:8px;align-items:center}
-.nav button{border:0;background:none;color:#c8c0e5;padding:10px 15px;border-radius:13px;font-weight:650}
-.nav button.active,.nav button:hover{background:linear-gradient(120deg,#873aff,#4d35c7);color:#fff;box-shadow:0 5px 22px #6f37ed55}
-.top-right{margin-left:auto;display:flex;align-items:center;gap:12px}
-.status{font-size:12px;color:#80f4c4;border:1px solid #2c9f7966;padding:7px 11px;border-radius:30px;background:#12382d55;white-space:nowrap}
-.status.off{color:#ffb3bd;border-color:#9f2c4466;background:#38121a55}
-.ghost{border:1px solid var(--line);background:#17113b;padding:9px 13px;border-radius:12px}
-.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);gap:22px;align-items:start}
-.hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:28px;background:linear-gradient(135deg,#110b35dd,#090820cc);padding:30px;box-shadow:0 20px 70px #0005}
-.hero:after{content:"";position:absolute;width:430px;height:430px;border-radius:50%;right:-95px;top:55px;background:radial-gradient(circle,#9a5cff35,transparent 65%);filter:blur(5px)}
-.eyebrow{color:#c9aaff;text-transform:uppercase;letter-spacing:2.5px;font-size:11px;font-weight:800}
-.hero h1{font-size:clamp(30px,4.4vw,54px);line-height:1.03;margin:14px 0 12px;letter-spacing:-1.5px;max-width:560px}
-.gradient{background:linear-gradient(90deg,#fff,#b68aff 48%,#5ce5ff);color:transparent;background-clip:text}
-.lead{color:#c8c1e3;max-width:430px;font-size:15px;margin:0}
-.orb-stage{height:230px;display:grid;place-items:center;position:relative;z-index:1;margin:6px 0 0}
-.orb{width:170px;height:170px;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 32% 25%,#fff 0,#d7c7ff 5%,#a36aff 17%,#4c1bb5 45%,#10114b 72%);box-shadow:inset -20px -25px 40px #08072b,inset 10px 8px 25px #fff8,0 0 45px #8e4dff,0 0 100px #6437ff88;animation:float 5s ease-in-out infinite}
-.orb:before,.orb:after{content:"";position:absolute;border:3px solid transparent;border-top-color:#b4f5ff;border-bottom-color:#9a55ff;border-radius:50%;width:255px;height:88px;transform:rotate(-19deg);filter:drop-shadow(0 0 8px #9b6cff);animation:spin 12s linear infinite}
-.orb:after{width:295px;height:115px;transform:rotate(35deg);border-top-color:#a65bff;border-bottom-color:#4ce8ff;animation-direction:reverse;animation-duration:17s}
-.orb b{position:relative;z-index:1;font-size:44px;letter-spacing:-2px;text-shadow:0 4px 20px #38118b}
-.orb span{position:relative;z-index:1;font-size:10px;letter-spacing:2px;color:#e6d9ff;display:block;text-align:center}
-@keyframes float{50%{transform:translateY(-12px)}}@keyframes spin{to{rotate:360deg}}
-.features{display:flex;gap:10px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:#21154b99;padding:8px 11px;border-radius:12px;color:#e7dcff;font-size:12px;font-weight:700;white-space:nowrap}
-.chip.ok{border-color:#2c9f7966;background:#12382d55;color:#9ff5cf}
-.panel{border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(18px);border-radius:22px;padding:18px;box-shadow:0 15px 50px #0004}
-.right{display:grid;gap:14px;align-content:start}
-.profile{display:flex;align-items:center;gap:13px}
-.avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#a66cff,#2724a0);border:2px solid #b58aff;display:grid;place-items:center;font-size:20px}
-.muted{color:var(--muted);font-size:12px}
-.who b{font-size:15px}.who div{font-size:11px;color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.stat{border:1px solid #8c6bdf25;background:#100d30;border-radius:13px;padding:9px 10px}
-.stat span{display:block;font-size:10px;color:var(--muted);letter-spacing:.4px}
-.stat b{font-size:17px}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px}
-.section-head h2{font-size:16px;margin:0}
-.link{border:0;background:none;color:#caa6ff;font-size:12px;font-weight:700}
-.field{display:flex;gap:8px;margin-top:12px}
-.field input{width:100%;min-width:0;background:#080720;border:1px solid #7654bd;border-radius:12px;padding:12px;color:#fff;outline:none;font-size:13px}
-.field input:focus{border-color:#c69aff;box-shadow:0 0 0 3px #9855ff22}
-.primary{width:100%;margin-top:10px;border:0;border-radius:12px;padding:13px;background:linear-gradient(100deg,#913dff,#4a43dc);font-weight:850;box-shadow:0 8px 24px #7339ef55;color:#fff}
-.primary[disabled]{opacity:.6;cursor:not-allowed}
-.notice{font-size:11px;color:#a9a0c8;margin-top:9px;line-height:1.5}
-.guide{margin-top:10px;border:1px solid #8c6bdf33;background:#100d30;border-radius:13px;padding:11px}
-.guide summary{cursor:pointer;font-size:12px;font-weight:800;color:#d9c6ff}
-.guide ol{margin:8px 0 0;padding-left:18px;font-size:11.5px;color:#c6bde3;line-height:1.65}
-.guide b{color:#fff}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.toolbar input{flex:1;min-width:140px;background:#080720;border:1px solid #7654bd55;border-radius:11px;padding:9px 11px;color:#fff;font-size:12px;outline:none}
-.fbtn{border:1px solid #8c6bdf33;background:#17113b;border-radius:11px;padding:8px 11px;font-size:11.5px;font-weight:700;color:#cfc4ec}
-.fbtn.on{background:linear-gradient(120deg,#8d3eff,#4e39d6);border-color:#9b70ff;color:#fff}
-.quest{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid #8c6bdf25;background:#100d30;border-radius:15px;margin-top:9px;animation:fade .3s both}
-@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-.qicon{width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#6e35d8,#202d82);font-size:18px}
-.qbody{min-width:0;flex:1}
-.qbody b{font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qbody p{margin:2px 0 0;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.reward{color:#e69aff;font-weight:800;font-size:11px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
-.cc{font-size:10px;font-weight:800;border:1px solid #48d9ff44;background:#0d2b3a;color:#8ce8ff;border-radius:8px;padding:3px 6px}
-.cc.g{color:#b7aee0;border-color:#8c6bdf33;background:#17113b}
-.start{border:1px solid #9b70ff;background:linear-gradient(120deg,#8d3eff,#4e39d6);border-radius:11px;padding:8px 11px;font-size:11px;font-weight:800;box-shadow:0 4px 18px #7435e955;white-space:nowrap;color:#fff}
-.start[disabled]{opacity:.55;cursor:default;box-shadow:none}
-.start.wait{background:linear-gradient(120deg,#5c3fb0,#3a2a86)}
-.start.err{background:#5a1f2c;border-color:#a03b4f}
-.skel{height:62px;border-radius:15px;border:1px solid #8c6bdf20;background:linear-gradient(100deg,#100d30 30%,#1a1440 50%,#100d30 70%);background-size:200% 100%;animation:sh 1.2s infinite;margin-top:9px}
-@keyframes sh{to{background-position:-200% 0}}
-.bar{height:6px;background:#241a4d;border-radius:9px;overflow:hidden;margin-bottom:12px}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ddcff,#a74cff);transition:width .3s}
-.logs{font:11px/1.5 ui-monospace,monospace;color:#b9b0d8;max-height:190px;overflow:auto;white-space:pre-wrap;word-break:break-word}
-.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#211849;border:1px solid #9166e7;padding:11px 16px;border-radius:12px;transition:.25s;z-index:9;font-size:12.5px;max-width:92vw}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.toast.bad{border-color:#f6606f99;background:#2b1220}
-.toast.ok{border-color:#3dd68c99;background:#0f2a20}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.orb-stage{height:200px}.top{gap:12px}}
-@media(max-width:600px){.shell{padding:10px 12px 28px}.top{height:auto;min-height:56px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:10px}.brand{font-size:15px}.brand-orb{width:32px;height:32px}.nav{order:3;width:100%;gap:2px}.nav button{font-size:12px;padding:8px 10px}.hero{padding:20px 16px;border-radius:20px}.hero h1{font-size:33px}.orb{width:132px;height:132px}.orb:before{width:200px;height:70px}.orb:after{width:230px;height:90px}.panel{padding:14px;border-radius:18px}.reward{display:none}.stats{grid-template-columns:repeat(3,1fr)}}
+:root{
+  --bg:#08060f; --bg2:#0c0918; --card:rgba(18,16,31,.86); --card2:rgba(24,20,42,.9);
+  --line:rgba(150,120,255,.16); --line2:rgba(150,120,255,.3);
+  --txt:#f2eeff; --mut:#9a93b8; --mut2:#6f6a8a;
+  --pri:#8b5cf6; --pri2:#b06bff; --cyan:#4de2ff; --ok:#3dd68c; --bad:#ff6b81; --warn:#ffc857;
+  --r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:
+    radial-gradient(1100px 620px at 18% -10%, rgba(124,77,255,.22), transparent 60%),
+    radial-gradient(900px 520px at 92% 4%, rgba(77,226,255,.12), transparent 58%),
+    radial-gradient(800px 600px at 50% 120%, rgba(176,107,255,.14), transparent 60%),
+    var(--bg);
+  color:var(--txt); font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(190,170,255,.5) 1px,transparent 1px);background-size:56px 56px;
+  mask-image:radial-gradient(circle at 50% 0%,#000,transparent 78%)}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.app{display:flex;min-height:100vh;position:relative;z-index:1}
+
+/* ── rail ── */
+.rail{width:74px;flex:0 0 74px;border-right:1px solid var(--line);display:flex;flex-direction:column;
+  align-items:center;gap:6px;padding:16px 0;background:linear-gradient(180deg,rgba(12,9,24,.9),rgba(8,6,15,.6));backdrop-filter:blur(14px)}
+.rail-logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;margin-bottom:14px;
+  background:linear-gradient(140deg,#7c4dff,#b06bff 60%,#4de2ff);box-shadow:0 10px 26px rgba(124,77,255,.45);position:relative}
+.rail-logo:after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.18) inset}
+.rail-btn{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;color:var(--mut);position:relative;
+  transition:transform .22s cubic-bezier(.2,.8,.3,1), background .22s, color .22s}
+.rail-btn:hover{background:rgba(139,92,246,.14);color:#fff;transform:translateY(-2px)}
+.rail-btn.on{background:linear-gradient(140deg,rgba(139,92,246,.3),rgba(77,226,255,.16));color:#fff;
+  box-shadow:0 0 0 1px rgba(176,107,255,.35) inset, 0 8px 22px rgba(124,77,255,.28)}
+.rail-btn.on:before{content:"";position:absolute;left:-16px;top:11px;bottom:11px;width:3px;border-radius:3px;
+  background:linear-gradient(#b06bff,#4de2ff)}
+.rail-sp{flex:1}
+
+/* ── main ── */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:14px;padding:16px 26px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(10,8,20,.85),rgba(8,6,15,.35));backdrop-filter:blur(16px);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand b{font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+.brand span{display:block;font-size:10.5px;color:var(--mut2);letter-spacing:.14em;text-transform:uppercase}
+.nav{display:flex;gap:4px;margin-left:18px}
+.nav a{display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:11px;color:var(--mut);font-size:13.5px;
+  transition:background .2s,color .2s,transform .2s}
+.nav a:hover{background:rgba(139,92,246,.12);color:#fff;transform:translateY(-1px)}
+.nav a.on{color:#fff;background:linear-gradient(140deg,rgba(139,92,246,.28),rgba(77,226,255,.14));
+  box-shadow:0 0 0 1px rgba(176,107,255,.3) inset}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:9px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;font-size:12px;
+  border:1px solid var(--line2);background:rgba(18,16,31,.7);color:var(--mut)}
+.pill.ok{color:#bdf7dc;border-color:rgba(61,214,140,.4);background:rgba(61,214,140,.1)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(61,214,140,.6);animation:pulse 2.2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(61,214,140,0)}100%{box-shadow:0 0 0 0 rgba(61,214,140,0)}}
+.ico-btn{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;border:1px solid var(--line);
+  background:rgba(18,16,31,.7);color:var(--mut);transition:transform .2s,color .2s,border-color .2s}
+.ico-btn:hover{color:#fff;border-color:var(--line2);transform:translateY(-1px)}
+
+/* ── grid ── */
+.wrap{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:20px;padding:22px 26px 34px;max-width:1520px;width:100%;margin:0 auto}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0)),var(--card);
+  border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(14px);
+  box-shadow:0 20px 50px rgba(4,2,12,.5), 0 0 0 1px rgba(255,255,255,.02) inset}
+.pad{padding:20px}
+.h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.h b{font-size:14px}
+.h .sp{margin-left:auto;font-size:12px;color:var(--mut2)}
+
+/* ── hero ── */
+.hero{position:relative;overflow:hidden;padding:26px 26px 24px;border-radius:22px;
+  border:1px solid var(--line2);
+  background:radial-gradient(700px 300px at 12% -30%,rgba(139,92,246,.35),transparent 62%),
+             radial-gradient(600px 320px at 92% 10%,rgba(77,226,255,.18),transparent 60%),
+             linear-gradient(160deg,rgba(22,17,44,.96),rgba(12,9,26,.96))}
+.hero:before{content:"";position:absolute;inset:-1px;border-radius:22px;pointer-events:none;
+  background:linear-gradient(120deg,rgba(176,107,255,.5),transparent 40%,rgba(77,226,255,.35));
+  -webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);
+  -webkit-mask-composite:xor;mask-composite:exclude;padding:1px;opacity:.7}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:18px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:#c9b7ff;padding:6px 11px;border-radius:999px;border:1px solid rgba(176,107,255,.35);background:rgba(139,92,246,.14)}
+.hero h1{margin:13px 0 6px;font-size:30px;line-height:1.16;letter-spacing:-.025em}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,#fff,#c9a8ff 45%,#7ff0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:var(--mut);font-size:13.5px;max-width:44ch}
+.feat{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.feat span{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:7px 11px;border-radius:10px;
+  border:1px solid var(--line);background:rgba(12,9,26,.6);color:#cfc8e6;transition:transform .2s,border-color .2s}
+.feat span:hover{transform:translateY(-2px);border-color:var(--line2)}
+/* orb */
+.stage{position:relative;height:190px;display:grid;place-items:center}
+.orb{position:relative;width:132px;height:132px;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#efe6ff,#b98cff 38%,#7c4dff 62%,#3b1d8c 100%);
+  box-shadow:0 0 44px rgba(139,92,246,.55),0 0 90px rgba(77,226,255,.18),inset 0 -14px 34px rgba(20,8,60,.7);
+  animation:float 6s ease-in-out infinite}
+.orb:after{content:"";position:absolute;inset:9px;border-radius:50%;
+  background:radial-gradient(circle at 68% 72%,rgba(77,226,255,.5),transparent 55%);mix-blend-mode:screen;animation:swirl 9s linear infinite}
+@keyframes float{0%,100%{transform:translateY(-6px) scale(1)}50%{transform:translateY(6px) scale(1.03)}}
+@keyframes swirl{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.ring{position:absolute;border-radius:50%;border:1px solid rgba(176,107,255,.32);animation:spin 16s linear infinite}
+.ring.r1{width:170px;height:170px;border-style:dashed}
+.ring.r2{width:198px;height:198px;border-color:rgba(77,226,255,.22);animation-duration:24s;animation-direction:reverse}
+@keyframes spin{100%{transform:rotate(360deg)}}
+.orb-num{position:absolute;bottom:2px;text-align:center;width:100%}
+.orb-num b{display:block;font-size:26px;letter-spacing:-.02em;line-height:1}
+.orb-num span{font-size:11px;color:var(--mut2);letter-spacing:.1em;text-transform:uppercase}
+
+/* ── login ── */
+.login{padding:20px}
+.login .row{display:flex;gap:10px}
+.field{flex:1;display:flex;align-items:center;gap:10px;padding:0 14px;height:50px;border-radius:13px;
+  border:1px solid var(--line);background:rgba(8,6,15,.72);transition:border-color .2s,box-shadow .2s}
+.field:focus-within{border-color:rgba(176,107,255,.6);box-shadow:0 0 0 4px rgba(139,92,246,.14)}
+.field input{flex:1;background:none;border:0;outline:0;font-size:13.5px;min-width:0}
+.field input::placeholder{color:#5f5a78}
+.btn{height:50px;padding:0 20px;border-radius:13px;font-weight:700;font-size:13.5px;position:relative;overflow:hidden;
+  background:linear-gradient(100deg,#7c4dff,#a45cff 55%,#4de2ff);color:#0a0616;
+  box-shadow:0 12px 28px rgba(124,77,255,.35);transition:transform .18s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(124,77,255,.45)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.6;cursor:default;transform:none}
+.btn:after{content:"";position:absolute;top:0;left:-40%;width:40%;height:100%;transform:skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:sheen 3.4s infinite}
+@keyframes sheen{0%{left:-40%}55%{left:130%}100%{left:130%}}
+.btn.sm{height:36px;padding:0 13px;font-size:12.5px;border-radius:10px;box-shadow:none;background:rgba(139,92,246,.18);
+  color:#e6dcff;border:1px solid rgba(176,107,255,.4)}
+.btn.sm:hover{background:rgba(139,92,246,.3)}
+.btn.ghost{background:rgba(255,255,255,.04);border:1px solid var(--line);color:#cfc8e6;box-shadow:none}
+.hint{font-size:11.5px;color:var(--mut2);margin-top:10px;display:flex;align-items:center;gap:6px}
+.guide{margin-top:12px;border:1px solid var(--line);border-radius:13px;background:rgba(8,6,15,.5);overflow:hidden}
+.guide summary{padding:12px 14px;font-size:12.5px;color:#cbb8ff;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary:before{content:"▸";transition:transform .2s}
+.guide[open] summary:before{transform:rotate(90deg)}
+.guide ol{margin:0;padding:0 16px 4px 34px;color:var(--mut);font-size:12.5px}
+.guide li{margin:7px 0}
+.guide .gpad{padding:0 14px 14px}
+
+/* ── quests ── */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.chip{padding:8px 12px;border-radius:10px;font-size:12.5px;color:var(--mut);border:1px solid var(--line);
+  background:rgba(12,9,26,.6);transition:all .2s}
+.chip:hover{color:#fff;transform:translateY(-1px)}
+.chip.on{color:#0a0616;background:linear-gradient(100deg,#b06bff,#4de2ff);border-color:transparent;font-weight:700}
+.search{margin-left:auto;height:38px;padding:0 12px;border-radius:11px;border:1px solid var(--line);
+  background:rgba(8,6,15,.7);outline:0;font-size:12.5px;min-width:190px}
+.search:focus{border-color:rgba(176,107,255,.55)}
+.list{display:flex;flex-direction:column;gap:10px}
+.q{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto auto;gap:12px;align-items:center;
+  padding:12px;border-radius:15px;border:1px solid var(--line);background:rgba(12,9,26,.55);
+  transition:transform .2s,border-color .2s,background .2s;animation:up .34s both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.q:hover{transform:translateY(-2px);border-color:var(--line2);background:rgba(20,16,38,.75)}
+.qicon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:18px;
+  background:linear-gradient(150deg,rgba(139,92,246,.3),rgba(77,226,255,.16));border:1px solid var(--line2)}
+.qname{font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qmeta{font-size:11.5px;color:var(--mut2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:10.5px;font-weight:700;padding:5px 9px;border-radius:8px;letter-spacing:.04em}
+.badge.reg{color:#9ff0ff;background:rgba(77,226,255,.12);border:1px solid rgba(77,226,255,.35)}
+.badge.glo{color:#b8b2d0;background:rgba(150,140,190,.1);border:1px solid rgba(150,140,190,.25)}
+.gift{font-size:11.5px;color:#ffd9a8;background:rgba(255,200,87,.1);border:1px solid rgba(255,200,87,.28);
+  padding:5px 9px;border-radius:8px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q .btn{height:34px;padding:0 13px;font-size:12px;border-radius:10px;box-shadow:none}
+.q.done{opacity:.45;transform:none}
+.skel{height:70px;border-radius:15px;border:1px solid var(--line);
+  background:linear-gradient(100deg,rgba(20,16,38,.6) 30%,rgba(38,30,70,.7) 50%,rgba(20,16,38,.6) 70%);
+  background-size:200% 100%;animation:sh 1.3s infinite}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ── right column ── */
+.prof{position:relative;overflow:hidden;border-radius:var(--r);border:1px solid var(--line2);padding:0}
+.prof-bg{height:84px;background:linear-gradient(120deg,#4b2b9c,#8b5cf6 50%,#2f8fb8);
+  background-size:200% 100%;animation:pan 14s ease infinite}
+@keyframes pan{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+.prof-body{padding:0 18px 18px;margin-top:-34px}
+.av{width:68px;height:68px;border-radius:20px;border:3px solid #0c0918;background:#1b1630;object-fit:cover;
+  box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.who{margin-top:10px;display:flex;align-items:center;gap:7px}
+.who b{font-size:16px;letter-spacing:-.01em}
+.verified{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:9px;
+  background:linear-gradient(140deg,#7c4dff,#4de2ff);color:#06040f;font-weight:900}
+.who-id{font-size:12px;color:var(--mut2);margin-top:2px}
+.tagline{display:inline-flex;align-items:center;gap:6px;margin-top:9px;font-size:11px;padding:5px 10px;border-radius:8px;
+  color:#cbb8ff;background:rgba(139,92,246,.14);border:1px solid rgba(176,107,255,.3)}
+.lvl{margin-top:12px}
+.lvl-top{display:flex;justify-content:space-between;font-size:11px;color:var(--mut2);margin-bottom:6px}
+.bar{height:7px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#7c4dff,#b06bff 55%,#4de2ff);transition:width .7s cubic-bezier(.2,.8,.3,1)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.stat{padding:11px;border-radius:12px;border:1px solid var(--line);background:rgba(8,6,15,.55)}
+.stat b{display:block;font-size:19px;letter-spacing:-.02em}
+.stat span{font-size:10.5px;color:var(--mut2);text-transform:uppercase;letter-spacing:.08em}
+.graph{display:flex;align-items:flex-end;gap:6px;height:56px;margin-top:14px}
+.graph i{flex:1;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,rgba(176,107,255,.9),rgba(77,226,255,.35));
+  min-height:6px;transition:height .8s cubic-bezier(.2,.8,.3,1)}
+.act{display:flex;flex-direction:column;gap:9px;max-height:210px;overflow:auto}
+.act::-webkit-scrollbar{width:6px}
+.act::-webkit-scrollbar-thumb{background:rgba(139,92,246,.35);border-radius:99px}
+.act-item{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--mut);padding:8px 9px;border-radius:10px;
+  background:rgba(8,6,15,.45);animation:up .3s both}
+.act-item b{color:#e6dcff;font-weight:600}
+.act-dot{width:6px;height:6px;border-radius:50%;margin-top:6px;flex:0 0 6px;background:var(--pri2)}
+.empty{padding:26px 12px;text-align:center;color:var(--mut2);font-size:12.5px}
+
+/* toast */
+#toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:80;max-width:min(360px,86vw)}
+.toast{padding:11px 14px;border-radius:12px;font-size:12.5px;border:1px solid var(--line2);
+  background:rgba(20,16,38,.96);backdrop-filter:blur(10px);box-shadow:0 14px 34px rgba(0,0,0,.5);
+  animation:tin .32s cubic-bezier(.2,.8,.3,1) both}
+.toast.ok{border-color:rgba(61,214,140,.45);color:#c9ffe4}
+.toast.bad{border-color:rgba(255,107,129,.45);color:#ffd6dc}
+.toast.warn{border-color:rgba(255,200,87,.45);color:#ffe9bd}
+@keyframes tin{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+
+/* mobile */
+.bottom-nav{display:none}
+@media(max-width:1080px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){
+  .rail{display:none}
+  .topbar{padding:12px 14px;gap:10px}
+  .nav{display:none}
+  .wrap{padding:14px 14px 92px;gap:14px}
+  .hero{padding:20px}
+  .hero-grid{grid-template-columns:1fr}
+  .stage{height:150px;order:-1}
+  .orb{width:108px;height:108px}
+  .ring.r1{width:142px;height:142px}.ring.r2{width:168px;height:168px}
+  .hero h1{font-size:23px}
+  .q{grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"i n b" "i m b" "g g g";row-gap:8px}
+  .qicon{grid-area:i}.qname{grid-area:n}.qmeta{grid-area:m}.badge{grid-area:b}
+  .gift{grid-area:g;max-width:none}
+  .q .btn{grid-column:1/-1;width:100%;height:38px}
+  .search{min-width:0;width:100%;margin-left:0}
+  .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+    gap:6px;justify-content:space-around;border-top:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(12,9,24,.92),rgba(8,6,15,.98));backdrop-filter:blur(16px)}
+  .bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--mut2);padding:5px 12px;border-radius:10px}
+  .bottom-nav a.on{color:#fff;background:rgba(139,92,246,.18)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="shell">
-  <header class="top">
-    <div class="brand"><div class="brand-orb">✦</div><div>HIDDEN QUEST<div class="muted">COSMIC PORTAL</div></div></div>
-    <nav class="nav"><button class="active" data-tab="home">⌂ Home</button><button data-tab="quests">♜ Quests</button><button data-tab="log">◷ Log</button></nav>
-    <div class="top-right"><span class="status off" id="statusPill">● CHƯA KẾT NỐI</span><button class="ghost" id="btnReload" title="Tải lại">↻</button></div>
-  </header>
+<div class="app">
+  <aside class="rail">
+    <div class="rail-logo" title="Hidden Quest">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="#0a0616"><path d="M20.3 4.9A19 19 0 0 0 15.6 3.4l-.3.6a14 14 0 0 1 4.1 1.4 13.6 13.6 0 0 0-11 0A14 14 0 0 1 12.5 4l-.3-.6A19 19 0 0 0 7.5 4.9C4.5 9.3 3.7 13.6 4.1 17.8a19 19 0 0 0 5.7 2.9l.7-1.2a12 12 0 0 1-1.9-.9l.5-.4a13.6 13.6 0 0 0 9.8 0l.5.4c-.6.4-1.2.7-1.9.9l.7 1.2a19 19 0 0 0 5.7-2.9c.5-4.9-.8-9.1-3.6-12.9ZM9.4 15c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm5.2 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
+    </div>
+    <button class="rail-btn on" title="Tổng quan"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H10v6H4a1 1 0 0 1-1-1z"/></svg></button>
+    <button class="rail-btn" title="Quest ẩn"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v3a4 4 0 0 0 4 4 4 4 0 0 1-4 4H8a4 4 0 0 1-4-4 4 4 0 0 0 4-4z"/><path d="M8 4a4 4 0 0 0-4 4M16 4a4 4 0 0 1 4 4M10 19h4M12 15v4"/></svg></button>
+    <button class="rail-btn" title="Phần thưởng"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13"/><path d="M12 8S9.5 3.5 7.5 5.2C6 6.5 8 8 12 8Zm0 0s2.5-4.5 4.5-2.8C18 6.5 16 8 12 8Z"/></svg></button>
+    <button class="rail-btn" title="Nhật ký"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+    <div class="rail-sp"></div>
+    <button class="rail-btn" id="btnReload2" title="Tải lại"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg></button>
+  </aside>
 
-  <main class="layout">
-    <section>
-      <div class="hero">
-        <div class="eyebrow">✦ QUEST ẨN · KHOÁ VÙNG</div>
-        <h1>Nhận <span class="gradient">Quest Ẩn.</span><br>Không cần <span class="gradient">chơi.</span></h1>
-        <p class="lead">Đăng nhập bằng khối JSON Console, web dò quest ẩn còn khả dụng và nhận hộ bạn. Quest khoá vùng đi proxy đúng nước, quest global đi thẳng.</p>
-        <div class="orb-stage"><div class="orb"><div><b id="orbCount">0</b><span>QUEST ẨN</span></div></div></div>
-        <div class="features">
-          <div class="chip" id="chipTotal">Tổng: 0</div>
-          <div class="chip" id="chipReward">Có quà: 0</div>
-          <div class="chip" id="chipRegion">Khoá vùng: 0</div>
-          <div class="chip ok" id="chipMine">Đã có: 0</div>
-        </div>
+  <div class="main">
+    <header class="topbar">
+      <div class="brand">
+        <b>Hidden Quest</b><span>Dashboard</span>
+      </div>
+      <nav class="nav">
+        <a class="on" href="#top">Home</a>
+        <a href="#quests">Quests</a>
+        <a href="#activity">Rewards</a>
+        <a href="#guideBox">FAQ</a>
+      </nav>
+      <div class="topbar-right">
+        <span class="pill" id="statusPill"><i class="dot"></i> Chưa kết nối</span>
+        <button class="ico-btn" id="btnReload" title="Tải lại danh sách"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg></button>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div class="col">
+        <section class="hero" id="top">
+          <div class="hero-grid">
+            <div>
+              <span class="eyebrow">Discord · Hidden Quest</span>
+              <h1>Nhận <em>quest ẩn</em><br/>trong một cú bấm</h1>
+              <p>Đọc danh sách ngay trên máy bạn, quest khoá vùng nhận qua proxy đúng nước. Không heartbeat, không treo máy.</p>
+              <div class="feat">
+                <span>⚡ Quest ẩn khả dụng</span>
+                <span>🎁 Kèm phần thưởng</span>
+                <span>🌍 Proxy đúng quốc gia</span>
+              </div>
+            </div>
+            <div class="stage">
+              <div class="ring r1"></div><div class="ring r2"></div>
+              <div class="orb"></div>
+              <div class="orb-num"><b id="orbCount">0</b><span>quest ẩn</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card login" id="loginCard">
+          <div class="h"><b>Kết nối tài khoản</b><span class="sp">chỉ nhận khối JSON Console</span></div>
+          <div class="row">
+            <label class="field">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b7fb8" stroke-width="1.9" stroke-linecap="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M15 12v2"/></svg>
+              <input id="tok" type="password" placeholder="Dán khối JSON Console…" autocomplete="off" spellcheck="false"/>
+            </label>
+            <button class="btn" id="btnLogin">Kết nối</button>
+          </div>
+          <div class="hint">🔒 Request đi thẳng từ máy bạn tới Discord, không qua server.</div>
+          <details class="guide" id="guideBox">
+            <summary>Cách lấy khối JSON (3 bước)</summary>
+            <ol>
+              <li>Mở <b>discord.com</b> trên chính máy này và đăng nhập sẵn.</li>
+              <li>Bấm <b>F12</b> → tab <b>Console</b> → dán lệnh bên dưới rồi Enter.</li>
+              <li>Chờ khung hiện ra, bấm <b>Sao chép</b>, rồi dán vào ô trên.</li>
+            </ol>
+            <div class="gpad"><button class="btn ghost sm" id="btnSnip">Sao chép lệnh Console</button></div>
+          </details>
+        </section>
+
+        <section class="card pad" id="quests">
+          <div class="h"><b>Quest ẩn khả dụng</b><span class="sp" id="countText">chưa tải</span></div>
+          <div class="toolbar">
+            <button class="chip on" data-f="all">Tất cả</button>
+            <button class="chip" data-f="reward">Có quà</button>
+            <button class="chip" data-f="region">Khoá vùng</button>
+            <button class="chip" data-f="global">Global</button>
+            <input class="search" id="search" placeholder="Tìm quest hoặc game…"/>
+          </div>
+          <div class="list" id="list">
+            <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+          </div>
+        </section>
       </div>
 
-      <div class="panel" id="listPanel" style="margin-top:16px">
-        <div class="section-head"><h2>Quest ẩn khả dụng</h2><button class="link" id="btnAll">Nhận tất cả →</button></div>
-        <div class="toolbar">
-          <input id="search" placeholder="Tìm quest hoặc game…">
-          <button class="fbtn on" data-f="all">Tất cả</button>
-          <button class="fbtn" data-f="reward">Có quà</button>
-          <button class="fbtn" data-f="region">Khoá vùng</button>
-          <button class="fbtn" data-f="global">Global</button>
-        </div>
-        <div class="bar"><i id="progress"></i></div>
-        <div id="list"></div>
-      </div>
-    </section>
+      <div class="col">
+        <section class="card prof">
+          <div class="prof-bg"></div>
+          <div class="prof-body">
+            <img class="av" id="avatar" alt="avatar"/>
+            <div class="who"><b id="whoName">Chưa kết nối</b><i class="verified">✓</i></div>
+            <div class="who-id" id="whoId">@— · —</div>
+            <div class="tagline">Discord Member</div>
+            <div class="lvl">
+              <div class="lvl-top"><span>Tiến trình nhận</span><span id="lvlText">0/0</span></div>
+              <div class="bar"><i id="lvlBar"></i></div>
+            </div>
+            <div class="stats">
+              <div class="stat"><b id="statTotal">0</b><span>Quest ẩn</span></div>
+              <div class="stat"><b id="statRegion">0</b><span>Khoá vùng</span></div>
+              <div class="stat"><b id="statGlobal">0</b><span>Global</span></div>
+              <div class="stat"><b id="statMine">0</b><span>Đã có</span></div>
+            </div>
+            <div class="graph" id="graph"></div>
+          </div>
+        </section>
 
-    <aside class="right">
-      <div class="panel" id="loginPanel">
-        <div class="section-head"><h2>Kết nối tài khoản</h2><span class="chip">1:1 thiết bị</span></div>
-        <div class="muted">Dán khối JSON Console. Không nhận token trần.</div>
-        <div class="field"><input id="tok" type="password" placeholder="Dán khối JSON Console…"></div>
-        <button class="primary" id="btnLogin">Kết nối ngay →</button>
-        <details class="guide" id="guideBox">
-          <summary>Cách lấy khối JSON (3 bước)</summary>
-          <ol>
-            <li>Mở <b>discord.com</b> trên máy đang dùng, đăng nhập sẵn.</li>
-            <li>Bấm <b>F12</b> → tab <b>Console</b> → dán lệnh bên dưới → Enter.</li>
-            <li>Khung hiện ra, bấm <b>Sao chép</b>, rồi dán vào ô trên.</li>
-          </ol>
-          <button class="fbtn" id="btnSnip" style="margin-top:9px">Sao chép lệnh Console</button>
-        </details>
-        <div class="notice">Token chỉ dùng trong trình duyệt của bạn. Quest khoá vùng cần proxy nên riêng bước nhận sẽ qua server.</div>
-      </div>
+        <section class="card pad">
+          <div class="h"><b>Đang nhận</b><span class="sp" id="progText">0%</span></div>
+          <div class="bar"><i id="progress"></i></div>
+          <div class="hint" id="progHint">Bấm Nhận để bắt đầu.</div>
+        </section>
 
-      <div class="panel" id="dashPanel" style="display:none">
-        <div class="profile">
-          <img class="avatar" id="avatar" alt="avatar">
-          <div class="who"><b id="whoName">—</b><div id="whoId">—</div><div class="muted" id="whoMode"></div></div>
-        </div>
-        <div class="stats">
-          <div class="stat"><span>QUEST ẨN</span><b id="statHidden">0</b></div>
-          <div class="stat"><span>ĐANG HIỆN</span><b id="statShown">0</b></div>
-          <div class="stat"><span>ĐÃ NHẬN</span><b id="statDone">0</b></div>
-        </div>
+        <section class="card pad" id="activity">
+          <div class="h"><b>Hoạt động</b><span class="sp" id="actCount">0</span></div>
+          <div class="act" id="actList"><div class="empty">Chưa có hoạt động.</div></div>
+        </section>
       </div>
+    </div>
 
-      <div class="panel" id="logPanel">
-        <div class="section-head"><h2>Nhật ký</h2><button class="link" id="btnClear">Xoá</button></div>
-        <div class="logs" id="logLines">Chưa có hoạt động.</div>
-      </div>
-    </aside>
-  </main>
+    <nav class="bottom-nav">
+      <a class="on" href="#top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H10v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+      <a href="#quests"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 4h8v3a4 4 0 0 0 4 4 4 4 0 0 1-4 4H8a4 4 0 0 1-4-4 4 4 0 0 0 4-4z"/></svg>Quests</a>
+      <a href="#activity"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13"/></svg>Rewards</a>
+      <a href="#guideBox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.3M12 17h.01"/></svg>FAQ</a>
+    </nav>
+  </div>
 </div>
-<div class="toast" id="toast"></div>
+<div id="toasts"></div>
 <script src="/app.js"></script>
 </body>
 </html>
