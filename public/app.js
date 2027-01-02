@@ -1,242 +1,210 @@
-const API="https://discord.com/api/v10", CATALOG="https://api.discordquest.com/api/quests", REGIONS="https://api.discordquest.com/api/regions";
+const API="https://discord.com/api/v10",CAT="https://api.discordquest.com/api/quests",REG="https://api.discordquest.com/api/regions";
 const $=(id)=>document.getElementById(id);
 const esc=(s)=>String(s==null?"":s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const state={ident:null,profile:null,items:[],mine:0,filter:"all",q:"",busy:false,done:{}};
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+const S={ident:null,me:null,items:[],mine:0,f:"all",q:"",busy:false,done:{},logs:[]};
 
-function guideOpen(msg){
-  const d=document.querySelector("details.guide"); if(d) d.open=true;
-  if(d) d.scrollIntoView({behavior:"smooth",block:"center"});
-  toast(msg||"LÀM THEO HƯỚNG DẪN: bấm mục Cách lấy khối JSON ngay trên ô dán.","bad");
-}
+function toast(msg,kind){const t=$("toast");t.textContent=msg;t.className="toast show "+(kind||"");clearTimeout(t._t);t._t=setTimeout(()=>{t.className="toast "+(kind||"");},3200);}
+function log(msg){const d=new Date().toLocaleTimeString("vi-VN");S.logs.unshift(d+"  "+msg);S.logs=S.logs.slice(0,120);$("logLines").textContent=S.logs.join("\n")||"Chưa có hoạt động.";}
+
+function guide(msg){const g=$("guideBox");if(g){g.open=true;g.scrollIntoView({behavior:"smooth",block:"center"});}toast(msg||"LÀM THEO HƯỚNG DẪN: mở mục Cách lấy khối JSON.","bad");}
+
 function parseIdentity(raw){
   const s=String(raw||"").trim();
-  if(!s){ guideOpen(); return null; }
-  if(!s.startsWith("{")){
-    guideOpen("Chỉ nhận khối JSON Console, không nhận token trần. LÀM THEO HƯỚNG DẪN.");
-    return null;
-  }
+  if(!s){guide();return null;}
+  if(!s.startsWith("{")){guide("Chỉ nhận khối JSON Console, không nhận token trần. LÀM THEO HƯỚNG DẪN.");return null;}
   let j=null;
-  try{ j=JSON.parse(s); }
-  catch(e){ guideOpen("Khối JSON bị cắt khi sao chép. LÀM THEO HƯỚNG DẪN rồi bấm Sao chép lại."); return null; }
+  try{j=JSON.parse(s);}catch(e){guide("Khối JSON bị cắt khi sao chép. LÀM THEO HƯỚNG DẪN rồi sao chép lại.");return null;}
   const t=String(j.t||j.token||"").trim();
-  if(!t){ guideOpen("Khối thiếu token. LÀM THEO HƯỚNG DẪN và chạy lại lệnh Console."); return null; }
-  const r=j.raw||{};
-  const sp=j.sp||r["x-super-properties"]||null;
-  const ii=j.ii||r["x-installation-id"]||null;
-  if(!sp||!ii){ guideOpen("Khối thiếu x-super-properties hoặc x-installation-id. LÀM THEO HƯỚNG DẪN: bấm sang một kênh khác trong Discord rồi chạy lại lệnh."); return null; }
-  return {token:t.replace(/^Bot\s+/i,""), oneToOne:true,
-    al:j.al||j.als||null, l:j.l||null, tz:j.tz||null,
-    sp:sp, ii:ii, dbg:j.dbg||r["x-debug-options"]||null};
+  if(!t){guide("Khối thiếu token. LÀM THEO HƯỚNG DẪN và chạy lại lệnh Console.");return null;}
+  const r=j.raw||{},sp=j.sp||r["x-super-properties"]||null,ii=j.ii||r["x-installation-id"]||null;
+  if(!sp||!ii){guide("Khối thiếu x-super-properties hoặc x-installation-id. LÀM THEO HƯỚNG DẪN: bấm sang kênh khác trong Discord rồi chạy lại lệnh.");return null;}
+  return {token:t.replace(/^Bot\s+/i,""),oneToOne:true,al:j.al||j.als||null,l:j.l||null,tz:j.tz||null,sp:sp,ii:ii,dbg:j.dbg||r["x-debug-options"]||null};
 }
-function headers(ident,json){
-  const h={authorization:ident.token,accept:"*/*"};
-  if(json) h["content-type"]="application/json";
-  if(ident.oneToOne){
-    if(ident.al) h["accept-language"]=ident.al;
-    if(ident.l) h["x-discord-locale"]=ident.l;
-    if(ident.tz) h["x-discord-timezone"]=ident.tz;
-    if(ident.dbg) h["x-debug-options"]=ident.dbg;
-    if(ident.sp) h["x-super-properties"]=ident.sp;
-    if(ident.ii) h["x-installation-id"]=ident.ii;
+function headers(id,json){
+  const h={authorization:id.token,accept:"*/*"};
+  if(json)h["content-type"]="application/json";
+  if(id.oneToOne){
+    if(id.al)h["accept-language"]=id.al;
+    if(id.l)h["x-discord-locale"]=id.l;
+    if(id.tz)h["x-discord-timezone"]=id.tz;
+    if(id.dbg)h["x-debug-options"]=id.dbg;
+    if(id.sp)h["x-super-properties"]=id.sp;
+    if(id.ii)h["x-installation-id"]=id.ii;
   }
   return h;
 }
-async function dapi(ident,path,opt){
+async function dapi(id,path,opt){
   opt=opt||{};
-  const method=opt.method||"GET", body=opt.body;
-  const r=await fetch(API+path,{method:method,headers:headers(ident,!!body),body:body?JSON.stringify(body):undefined});
-  let data=null; try{ data=await r.json(); }catch(e){}
+  const r=await fetch(API+path,{method:opt.method||"GET",headers:headers(id,!!opt.body),body:opt.body?JSON.stringify(opt.body):undefined});
+  let data=null;try{data=await r.json();}catch(e){}
   return {status:r.status,ok:r.ok,data:data};
 }
-const sleep=(ms)=>new Promise((r)=>setTimeout(r,ms));
-function toast(msg,kind){
-  const el=document.createElement("div"); el.className="toast "+(kind||""); el.textContent=msg;
-  $("toasts").appendChild(el);
-  setTimeout(function(){ el.style.opacity="0"; setTimeout(function(){ el.remove(); },300); },3200);
-}
-const avatarUrl=(id,h)=>h?("https://cdn.discordapp.com/avatars/"+id+"/"+h+"."+(String(h).indexOf("a_")===0?"gif":"png")+"?size=128"):("https://cdn.discordapp.com/embed/avatars/"+((Number(id)>>22)%6)+".png");
-const bannerUrl=(id,h)=>h?("https://cdn.discordapp.com/banners/"+id+"/"+h+"."+(String(h).indexOf("a_")===0?"gif":"png")+"?size=600"):"";
 
 async function login(){
-  const raw=$("tok").value.trim();
-  const ident=parseIdentity(raw);
-  if(!ident) return;
-  const b=$("btnLogin"); b.disabled=true; b.textContent="Đang kiểm tra…";
+  const id=parseIdentity($("tok").value);
+  if(!id)return;
+  const b=$("btnLogin");b.disabled=true;b.textContent="Đang kiểm tra…";
   try{
-    const me=await dapi(ident,"/users/@me");
-    if(me.status!==200){ toast("Discord: "+((me.data&&me.data.message)||me.status),"bad"); return; }
-    state.ident=ident; state.profile=me.data;
-    $("loginView").style.display="none"; $("dashView").style.display="block";
-    const p=state.profile;
-    $("avatar").src=avatarUrl(p.id,p.avatar);
+    const me=await dapi(id,"/users/@me");
+    if(me.status!==200){toast("Discord từ chối: "+(me.data&&me.data.message||me.status),"bad");log("login thất bại "+me.status);return;}
+    S.ident=id;S.me=me.data;
+    $("loginPanel").style.display="none";$("dashPanel").style.display="grid";
+    $("statusPill").className="status";$("statusPill").textContent="● ĐÃ KẾT NỐI";
+    const p=me.data;
+    $("avatar").src=p.avatar?`https://cdn.discordapp.com/avatars/${p.id}/${p.avatar}.${String(p.avatar).startsWith("a_")?"gif":"png"}?size=128`:`https://cdn.discordapp.com/embed/avatars/${(Number(p.id)>>22)%6}.png`;
     $("whoName").textContent=p.global_name||p.username;
     $("whoId").textContent="@"+p.username+" · "+p.id;
-    $("whoIdentity").textContent=(ident.oneToOne?"1:1 thiết bị (khối Console)":"token trần")+" · request đi thẳng từ máy bạn";
-    const bn=bannerUrl(p.id,p.banner);
-    $("heroBg").style.backgroundImage=bn?("url("+bn+")"):"linear-gradient(120deg,#232a52,#3a2350 60%,#1a2b3d)";
-    toast("Đã kết nối "+(p.global_name||p.username),"ok");
+    $("whoMode").textContent="1:1 thiết bị · đọc dữ liệu từ máy bạn";
+    log("đăng nhập OK · @"+p.username);
+    toast("Đã kết nối @"+p.username,"ok");
     await load();
-  }catch(e){ toast("Lỗi mạng: "+e.message,"bad"); }
-  finally{ b.disabled=false; b.textContent="Đăng nhập"; }
+  }catch(e){toast("Lỗi mạng: "+e.message,"bad");}
+  finally{b.disabled=false;b.textContent="Kết nối ngay →";}
 }
 
 async function load(){
-  $("list").innerHTML=skeleton();
+  $("list").innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   try{
-    const res=await Promise.all([
-      dapi(state.ident,"/quests/@me"),
-      fetch(CATALOG,{cache:"no-store"}).then((r)=>r.json()).catch(()=>[]),
-      fetch(REGIONS,{cache:"no-store"}).then((r)=>r.json()).catch(()=>null)
+    const [q,cat,reg]=await Promise.all([
+      dapi(S.ident,"/quests/@me"),
+      fetch(CAT).then(r=>r.json()).catch(()=>[]),
+      fetch(REG).then(r=>r.json()).catch(()=>null)
     ]);
-    const q=res[0], cat=res[1], reg=res[2];
-    if(q.status!==200){ toast("Không đọc được quest của bạn ("+q.status+")","bad"); $("list").innerHTML=""; return; }
-    const my=(q.data&&q.data.quests)||[];
-    const myIds={}; my.forEach((x)=>{ myIds[String(x.id)]=1; });
-    const regMap={}; (((reg&&reg.quests)||[])).forEach((r)=>{ regMap[String(r.id)]=r; });
+    if(q.status!==200){toast("Không đọc được quest: "+q.status,"bad");log("quests/@me "+q.status);$("list").innerHTML="";return;}
+    const mine=q.data.quests||[],mineIds=new Set(mine.map(x=>String(x.id)));
+    const regMap=new Map(((reg&&reg.quests)||[]).map(r=>[String(r.id),r]));
     const now=Date.now();
-    state.items=(Array.isArray(cat)?cat:[]).map(function(x){
-      const c=x.config||{}; const id=String(x.id);
-      if(myIds[id]) return null;
+    S.items=(cat||[]).map(x=>{
+      const c=x.config||{},id=String(x.id);
+      if(mineIds.has(id))return null;
       const exp=c.expires_at?Date.parse(c.expires_at):0;
-      if(exp&&exp<now) return null;
-      const tasks=(c.task_config_v2&&c.task_config_v2.tasks)||(c.task_config&&c.task_config.tasks)||{};
-      const keys=Object.keys(tasks); if(!keys.length) return null;
-      const t=tasks[keys[0]]; const target=Number(t.target||0); if(!target) return null;
-      const rr=regMap[id];
-      const inc=(rr&&rr.regions&&(rr.regions.include||[]))||[];
+      if(exp&&exp<now)return null;
+      const st=c.starts_at?Date.parse(c.starts_at):0;
+      if(st&&st>now)return null;
+      const tasks=(c.task_config_v2||{}).tasks||(c.task_config||{}).tasks||{};
+      const keys=Object.keys(tasks);if(!keys.length)return null;
+      const t=tasks[keys[0]],target=Number(t.target||0);if(!target)return null;
+      const rr=regMap.get(id);
+      const inc=rr&&rr.regions&&(rr.regions.include||[]);
       const country=(!rr||rr.is_global||!inc.length)?null:String(inc[0]).toUpperCase();
-      const rewards=(((c.rewards_config||{}).rewards)||[]).map((r)=>(r.messages||{}).name).filter(Boolean);
+      const rewards=(((c.rewards_config||{}).rewards)||[]).map(r=>(r.messages||{}).name).filter(Boolean);
       return {id:id,name:(c.messages||{}).quest_name||id,app:((c.application||{}).name)||"",type:keys[0],target:target,
-        mobile:!!tasks.WATCH_VIDEO_ON_MOBILE&&!tasks.WATCH_VIDEO,country:country,rewards:rewards,expires:exp,
-        traffic_raw:x.traffic_metadata_raw||null,traffic_sealed:x.traffic_metadata_sealed||null};
+        mobile:!!tasks.WATCH_VIDEO_ON_MOBILE&&!tasks.WATCH_VIDEO,country:country,rewards:rewards,expires:exp};
     }).filter(Boolean);
-    state.mine=my.length;
+    S.mine=mine.length;
+    log("tải xong: "+S.items.length+" quest ẩn khả dụng");
     render();
-  }catch(e){ toast("Lỗi tải danh sách: "+e.message,"bad"); $("list").innerHTML=""; }
+  }catch(e){toast("Lỗi tải dữ liệu: "+e.message,"bad");$("list").innerHTML="";}
 }
 
-function skeleton(){
-  let s=""; for(let i=0;i<6;i++) s+='<div class="skel"></div>';
-  return '<div class="grid">'+s+"</div>";
-}
 function filtered(){
-  const q=state.q.toLowerCase();
-  return state.items.filter(function(it){
-    if(q&&it.name.toLowerCase().indexOf(q)<0&&it.app.toLowerCase().indexOf(q)<0) return false;
-    if(state.filter==="gift") return it.rewards.length>0;
-    if(state.filter==="region") return !!it.country;
-    if(state.filter==="global") return !it.country;
+  const q=S.q.toLowerCase();
+  return S.items.filter(it=>{
+    if(S.f==="reward"&&!it.rewards.length)return false;
+    if(S.f==="region"&&!it.country)return false;
+    if(S.f==="global"&&it.country)return false;
+    if(q&&!(it.name+" "+it.app).toLowerCase().includes(q))return false;
     return true;
   });
 }
+function left(ms){if(!ms)return"";const d=ms-Date.now();if(d<=0)return"hết hạn";const h=Math.floor(d/36e5);return h<24?"còn "+h+"h":"còn "+Math.floor(h/24)+"d";}
+function icon(t){return t.includes("VIDEO")?"▶":t.includes("STREAM")?"◉":t.includes("ACTIVITY")||t.includes("ACHIEVEMENT")?"✦":"🎮";}
+
 function render(){
   const list=filtered();
-  $("stHidden").textContent=state.items.length;
-  $("stMine").textContent=state.mine;
-  $("stShown").textContent=list.length;
-  $("btnAll").disabled=state.busy||!list.length;
-  if(!list.length){ $("list").innerHTML='<div class="empty">Không có quest nào khớp bộ lọc.</div>'; return; }
-  let out='<div class="grid">';
-  for(let i=0;i<list.length;i++) out+=card(list[i],i);
-  out+="</div>";
-  $("list").innerHTML=out;
+  $("orbCount").textContent=S.items.length;
+  $("chipTotal").textContent="Tổng: "+S.items.length;
+  $("chipReward").textContent="Có quà: "+S.items.filter(i=>i.rewards.length).length;
+  $("chipRegion").textContent="Khoá vùng: "+S.items.filter(i=>i.country).length;
+  $("chipMine").textContent="Đã có: "+S.mine;
+  $("statHidden").textContent=S.items.length;
+  $("statShown").textContent=list.length;
+  $("statDone").textContent=Object.keys(S.done).length;
+  if(!S.items.length){$("list").innerHTML='<div class="notice">Không còn quest ẩn khả dụng. Bấm ↻ để tải lại.</div>';return;}
+  if(!list.length){$("list").innerHTML='<div class="notice">Không có quest khớp bộ lọc.</div>';return;}
+  $("list").innerHTML=list.map(it=>{
+    const st=S.done[it.id]||"";
+    const label=st==="wait"?"Đang nhận…":st==="err"?"Thử lại":st==="ok"?"Xong":"Nhận";
+    const cls=st==="wait"?"start wait":st==="err"?"start err":"start";
+    const dis=st==="wait"||S.busy?" disabled":"";
+    return `<div class="quest" data-id="${esc(it.id)}">
+      <div class="qicon">${icon(it.type)}</div>
+      <div class="qbody"><b>${esc(it.name)}</b><p>${esc(it.app)} · ${esc(it.type)} · ${it.target}s${it.expires?" · "+left(it.expires):""}</p></div>
+      ${it.rewards.length?`<span class="reward">🎁 ${esc(it.rewards[0])}</span>`:""}
+      <span class="cc ${it.country?"":"g"}">${esc(it.country||"GLOBAL")}</span>
+      <button class="${cls}" data-go="${esc(it.id)}"${dis}>${label}</button>
+    </div>`;
+  }).join("");
 }
-function card(it,i){
-  const st=state.done[it.id];
-  const dleft=it.expires?Math.max(0,it.expires-Date.now()):0;
-  const dd=Math.floor(dleft/86400000), hh=Math.floor((dleft%86400000)/3600000);
-  const exp=it.expires?("còn "+dd+"d "+hh+"h"):"không hạn";
-  const gifts=it.rewards.length?it.rewards.slice(0,3).map(function(r){ return '<span class="gift">🎁 '+esc(r)+"</span>"; }).join(""):'<span class="gift none">không có quà</span>';
-  let btn='<button class="btn sm" data-go="'+it.id+'">Nhận</button>';
-  if(st==="wait") btn='<button class="btn sm" disabled>Đang nhận…</button>';
-  if(st==="ok") btn='<button class="btn sm ghost" disabled>✓ Đã nhận</button>';
-  if(st==="err") btn='<button class="btn sm" data-go="'+it.id+'">Thử lại</button>';
-  return '<div class="q" style="animation-delay:'+Math.min(i*18,220)+'ms">'+
-    '<div class="q-top"><div style="min-width:0">'+
-      '<div class="q-name">'+esc(it.name)+"</div>"+
-      '<div class="q-app">'+esc(it.app)+"</div>"+
-    "</div>"+btn+"</div>"+
-    '<div class="tags">'+
-      '<span class="tag">'+esc(it.type)+"</span>"+
-      '<span class="tag">'+it.target+"s</span>"+
-      '<span class="tag '+(it.country?"cty":"glob")+'">'+(it.country||"GLOBAL")+"</span>"+
-      '<span class="tag">'+exp+"</span>"+
-    "</div>"+
-    '<div class="gifts">'+gifts+"</div>"+
-  "</div>";
-}
-// Quest khoá vùng: trình duyệt không tự đổi proxy được, nên đẩy qua server
-// để enroll bằng proxy đúng quốc gia. Quest global thì gọi thẳng từ máy bạn.
+
 async function enrollOne(it){
   if(it.country){
-    const id=state.ident;
-    const r=await fetch("/api/enroll",{
-      method:"POST",
-      headers:{"content-type":"application/json"},
-      body:JSON.stringify({
-        token:id.token, questId:it.id, country:it.country, mobile:!!it.mobile,
-        ua:id.ua||null, al:id.al||null, l:id.l||null, tz:id.tz||null, dbg:id.dbg||null,
-        sp:id.sp||null, fp:id.fp||null, ii:id.ii||null,
-        traffic_raw:it.traffic_raw, traffic_sealed:it.traffic_sealed
-      })
-    });
-    let data=null; try{ data=await r.json(); }catch(e){}
-    return {status:r.status, ok:r.ok, data:data};
+    const id=S.ident;
+    const r=await fetch("/api/enroll",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({
+      token:id.token,questId:it.id,country:it.country,mobile:!!it.mobile,
+      ua:null,al:id.al||null,l:id.l||null,tz:id.tz||null,dbg:id.dbg||null,
+      sp:id.sp||null,ii:id.ii||null})});
+    let data=null;try{data=await r.json();}catch(e){}
+    return {status:r.status,ok:r.ok,data:data};
   }
-  const body={location:it.mobile?12:11,is_targeted:false,metadata_sealed:null,
-    traffic_metadata_raw:it.traffic_raw,traffic_metadata_sealed:it.traffic_sealed};
-  return dapi(state.ident,"/quests/"+encodeURIComponent(it.id)+"/enroll",{method:"POST",body:body});
+  return dapi(S.ident,"/quests/"+encodeURIComponent(it.id)+"/enroll",{method:"POST",body:{location:it.mobile?12:11,is_targeted:false,metadata_sealed:null,traffic_metadata_raw:null,traffic_metadata_sealed:null}});
 }
+
 async function enrollList(items){
-  state.busy=true; $("progress").style.width="0%";
-  let ok=0,n=0;
-  for(let i=0;i<items.length;i++){
-    const it=items[i];
-    state.done[it.id]="wait"; render();
+  if(!items.length||S.busy)return;
+  S.busy=true;let ok=0,n=0;
+  for(const it of items){
+    S.done[it.id]="wait";render();
     try{
       const r=await enrollOne(it);
       if(r.status===200||r.status===204){
-        state.done[it.id]="ok"; ok++;
-        state.items=state.items.filter(function(x){ return x.id!==it.id; });
-        delete state.done[it.id];
+        ok++;S.done[it.id]="ok";S.items=S.items.filter(x=>x.id!==it.id);
+        log("✓ "+it.name+(it.country?" ["+it.country+" · proxy]":" [global]"));
+      }else{
+        S.done[it.id]="err";
+        const m=(r.data&&(r.data.message||r.data.error))||r.status;
+        log("✗ "+it.name+" — "+m);
+        toast(it.name+": "+m,"bad");
+        if(r.status===401){toast("Token bị từ chối, dừng lại.","bad");break;}
       }
-      else{
-        state.done[it.id]="err";
-        toast(it.name+": "+((r.data&&(r.data.message||r.data.error))||r.status),"bad");
-        if(r.status===401){ toast("Token bị từ chối, dừng lại.","bad"); break; }
-      }
-    }catch(e){ state.done[it.id]="err"; toast(it.name+": "+e.message,"bad"); }
-    n++; $("progress").style.width=Math.round((n/items.length)*100)+"%";
+    }catch(e){S.done[it.id]="err";log("✗ "+it.name+" — "+e.message);}
+    n++;$("progress").style.width=Math.round(n/items.length*100)+"%";
+    render();
     await sleep(900);
   }
-  state.busy=false;
-  toast("Xong: "+ok+"/"+items.length+" quest đã nhận","ok");
-  setTimeout(function(){ $("progress").style.width="0%"; },1200);
+  S.busy=false;
+  setTimeout(()=>{$("progress").style.width="0%";},1200);
+  toast("Xong: "+ok+"/"+items.length+" quest đã nhận",ok?"ok":"bad");
+  log("lượt nhận: "+ok+"/"+items.length);
   render();
 }
 
 $("btnLogin").onclick=login;
-$("tok").addEventListener("keydown",function(e){ if(e.key==="Enter") login(); });
-$("btnReload").onclick=function(){ load(); };
-$("btnAll").onclick=function(){ if(!state.busy) enrollList(filtered()); };
-$("search").addEventListener("input",function(e){ state.q=e.target.value; render(); });
-$("chips").addEventListener("click",function(e){
-  const c=e.target.closest("[data-f]"); if(!c) return;
-  state.filter=c.dataset.f;
-  Array.prototype.forEach.call($("chips").children,function(x){ x.classList.toggle("on",x===c); });
+$("tok").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
+$("btnReload").onclick=()=>{if(S.ident)load();else toast("Kết nối trước đã.","bad");};
+$("search").addEventListener("input",e=>{S.q=e.target.value;render();});
+document.querySelectorAll(".fbtn[data-f]").forEach(b=>b.onclick=()=>{
+  S.f=b.dataset.f;
+  document.querySelectorAll(".fbtn[data-f]").forEach(x=>x.classList.toggle("on",x===b));
   render();
 });
-$("list").addEventListener("click",async function(e){
-  const b=e.target.closest("[data-go]"); if(!b||state.busy) return;
-  const it=state.items.filter(function(x){ return x.id===b.dataset.go; })[0];
-  if(it) await enrollList([it]);
+$("btnAll").onclick=()=>{if(!S.busy)enrollList(filtered());};
+$("list").addEventListener("click",e=>{
+  const b=e.target.closest("[data-go]");if(!b||S.busy)return;
+  const it=S.items.find(x=>x.id===b.dataset.go);if(it)enrollList([it]);
 });
-
-$("btnSnip").onclick=async function(){
-  try{
-    const r=await fetch("/snippet.txt",{cache:"no-store"});
-    const txt=await r.text();
-    await navigator.clipboard.writeText(txt);
-    toast("Đã sao chép lệnh Console. Dán vào tab Console của Discord.","ok");
-  }catch(e){ toast("Trình duyệt chặn clipboard, mở /snippet.txt để copy tay.","bad"); }
+$("btnClear").onclick=()=>{S.logs=[];$("logLines").textContent="Chưa có hoạt động.";};
+$("btnSnip").onclick=async()=>{
+  try{const t=await (await fetch("/snippet.txt")).text();await navigator.clipboard.writeText(t);
+    $("btnSnip").textContent="Đã sao chép ✓";setTimeout(()=>{$("btnSnip").textContent="Sao chép lệnh Console";},1800);
+    toast("Đã sao chép lệnh. Dán vào Console Discord.","ok");
+  }catch(e){toast("Không sao chép được, mở /snippet.txt để lấy lệnh.","bad");}
 };
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===b));
+  const t=b.dataset.tab;
+  const target=t==="quests"?$("listPanel"):t==="log"?$("logPanel"):document.querySelector(".hero");
+  target.scrollIntoView({behavior:"smooth",block:"start"});
+});
+render();
