@@ -17,6 +17,13 @@ const API = "https://discord.com/api/v10";
 let ProxyAgent = null;
 try { ProxyAgent = require("undici").ProxyAgent; } catch (e) { ProxyAgent = null; }
 
+// Discord dùng vài mã không phải ISO (UK, EU...), ResiFactory chỉ nhận ISO alpha-2.
+const CC_MAP = { UK: "gb", GB: "gb", EL: "gr", AN: "nl", XK: "rs", EU: "de", KR: "kr" };
+function isoCc(cc) {
+  const k = String(cc || "").toUpperCase().trim();
+  return (CC_MAP[k] || k).toLowerCase();
+}
+
 async function proxyForCountry(cc) {
   if (!RESI_KEY || !cc) return null;
   const r = await fetch("https://resifactory.net/api/v1/proxies", {
@@ -28,14 +35,14 @@ async function proxyForCountry(cc) {
       origin: "https://resifactory.net",
       referer: "https://resifactory.net/",
     },
-    body: JSON.stringify({ pool: RESI_POOL, country: String(cc).toLowerCase(), quantity: 1, format: "list" }),
+    body: JSON.stringify({ pool: RESI_POOL, country: isoCc(cc), quantity: 1, format: "list" }),
   });
   const d = await r.json().catch(() => ({}));
   const line = String(d.proxies || "").split("\n").filter(Boolean)[0];
   if (!line) return null;
   const p = line.split(":");
   if (p.length < 4) return null;
-  return { url: "http://" + p[2] + ":" + p.slice(3).join(":") + "@" + p[0] + ":" + p[1], demo: !!d.is_demo };
+  return { url: "http://" + p[2] + ":" + p.slice(3).join(":") + "@" + p[0] + ":" + p[1], demo: !!d.is_demo, asked: String(cc).toUpperCase(), used: isoCc(cc), answered: d.country || null };
 }
 
 async function egressIp(proxyUrl) {
@@ -101,6 +108,9 @@ app.post("/api/enroll", async (req, res) => {
       via_proxy: true,
       country: country,
       proxy_demo: px ? px.demo : false,
+      proxy_country: px ? px.answered : null,
+      country_asked: country,
+      country_used: px ? px.used : null,
       message: (data && data.message) || (r.status === 200 ? "Đã nhận" : text.slice(0, 140)),
     };
     if (b.debug) out.egress_ip = await egressIp(px.url);
@@ -120,7 +130,7 @@ app.get("/api/egress", async (req, res) => {
   try { px = await proxyForCountry(cc); } catch (e) {}
   if (!px) return res.status(502).json({ error: "Không lấy được proxy cho " + cc });
   const ip = await egressIp(px.url);
-  res.json({ country: cc, demo: px.demo, egress_ip: ip });
+  res.json({ country_asked: cc, country_used: px.used, answered: px.answered, demo: px.demo, egress_ip: ip });
 });
 
 app.get("/health", (_req, res) => res.json({ ok: true, mode: "browser-direct+proxy-enroll", agentReady: Boolean(ProxyAgent) }));
