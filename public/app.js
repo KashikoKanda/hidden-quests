@@ -4,6 +4,18 @@ const esc=(s)=>String(s==null?"":s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&
 const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
 const S={id:null,me:null,items:[],mine:0,filter:"all",q:"",busy:false,done:{},ok:0,total:0,act:[]};
 
+/* ── streak ── */
+function streakGet(){ try{ return JSON.parse(localStorage.getItem("hq_streak")||'{"n":0,"d":""}'); }catch(e){ return {n:0,d:""}; } }
+function streakBump(){
+  const t=new Date(), key=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  const s=streakGet(); if(s.d===key) return s;
+  const y=new Date(t.getTime()-86400000), yk=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+  s.n=(s.d===yk? (s.n||0)+1 : 1); s.d=key;
+  try{ localStorage.setItem("hq_streak",JSON.stringify(s)); }catch(e){}
+  return s;
+}
+function streakShow(){ const el=$("streakDays"); if(el) el.textContent=streakGet().n||0; }
+
 /* ── toast ── */
 function toast(msg,kind){
   const el=document.createElement("div");
@@ -74,8 +86,9 @@ async function login(){
     $("avatar").src=avUrl(me.data.id,me.data.avatar);
     $("whoName").textContent=me.data.global_name||me.data.username;
     $("whoId").textContent="@"+me.data.username+" · "+me.data.id;
-    $("statusPill").className="pill ok"; $("statusPill").innerHTML='<i class="dot"></i> '+esc(me.data.username);
-    $("loginCard").style.display="none";
+    $("statusPill").className="online"; $("statusPill").innerHTML='<i></i> Online';
+    const sc=$("secureCard"); if(sc) sc.style.display="none";
+    const qs=$("quests"); if(qs) qs.style.display="";
     act("Đã kết nối "+(me.data.global_name||me.data.username));
     toast("Đã kết nối "+(me.data.global_name||me.data.username),"ok");
     await load();
@@ -93,6 +106,27 @@ function icon(name){
   if(/steam/.test(n)) return "💠"; return "🎁";
 }
 async function load(){
+  const tr=$("topRewards");
+  if(tr){
+    const names=[]; S.items.forEach(x=>x.rewards.forEach(r=>{ if(names.indexOf(r)<0 && names.length<4) names.push(r); }));
+    tr.innerHTML=names.length?names.map(n=>'<span>🎁 '+esc(n)+'</span>').join(""):'<span>Chưa có dữ liệu quà</span>';
+  }
+  const al=$("activeList");
+  if(al){
+    const top3=S.items.slice(0,3);
+    al.innerHTML=!S.id?'<div class="empty">Kết nối để xem quest.</div>'
+      :(!top3.length?'<div class="empty">Không còn quest nào.</div>'
+      :top3.map(x=>{
+        const st=S.done[x.id];
+        const btn=st==="wait"?'<button class="btn sm" disabled>…</button>'
+          :'<button class="btn sm" data-enroll="'+x.id+'">Nhận</button>';
+        return '<div class="q" style="grid-template-columns:34px minmax(0,1fr) auto">'
+          +'<div class="qicon" style="width:34px;height:34px;font-size:15px">'+icon(x.app)+'</div>'
+          +'<div><div class="qname">'+esc(x.name)+'</div><div class="qmeta">'+esc(x.app)+(x.country?' · '+esc(x.country):' · GLOBAL')+'</div></div>'
+          +btn+'</div>';
+      }).join(""));
+  }
+
   const list=$("list"); list.innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   $("countText").textContent="đang tải…";
   try{
@@ -142,6 +176,7 @@ function filtered(){
 function render(){
   const a=filtered();
   $("orbCount").textContent=S.total;
+  const d=$("orbsDelta"); if(d) d.textContent="+"+S.items.filter(x=>x.rewards.length).length;
   $("statTotal").textContent=S.total;
   $("statRegion").textContent=S.items.filter(x=>x.country).length;
   $("statGlobal").textContent=S.items.filter(x=>!x.country).length;
@@ -201,7 +236,7 @@ async function enrollList(items){
       const r=await enrollOne(it);
       if(r.status===200||r.status===204){
         ok++; S.ok++; S.done[it.id]="ok";
-        S.items=S.items.filter(x=>x.id!==it.id); S.total=S.items.length;
+        S.items=S.items.filter(x=>x.id!==it.id); streakBump(); streakShow(); S.total=S.items.length;
         act("Đã nhận "+it.name+(it.country?" ("+it.country+")":""));
       }else{
         S.done[it.id]="err";
@@ -223,7 +258,7 @@ async function enrollList(items){
 $("btnLogin").onclick=login;
 $("tok").addEventListener("keydown",e=>{ if(e.key==="Enter") login(); });
 $("btnReload").onclick=()=>{ if(S.id) load(); else toast("Kết nối tài khoản trước.","warn"); };
-$("btnReload2").onclick=()=>$("btnReload").click();
+
 $("search").addEventListener("input",e=>{ S.q=e.target.value; render(); });
 document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
   document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
@@ -246,6 +281,19 @@ $("btnSnip").onclick=async()=>{
     setTimeout(()=>{ b.textContent="Sao chép lệnh Console"; },1800);
   }catch(e){ toast("Không sao chép được, mở snippet.txt để copy tay.","bad"); }
 };
+$("activeList").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-enroll]"); if(!b) return;
+  const it=S.items.find(x=>x.id===b.dataset.enroll); if(!it) return;
+  delete S.done[it.id]; enrollList([it]);
+});
+$("btnEye").onclick=()=>{ const t=$("tok"); t.type=t.type==="password"?"text":"password"; };
+$("btnTheme").onclick=()=>{ document.body.classList.toggle("calm"); toast(document.body.classList.contains("calm")?"Đã giảm hiệu ứng":"Đã bật hiệu ứng đầy đủ"); };
+$("btnGlobe").onclick=()=>{
+  const by={}; S.items.forEach(x=>{ const k=x.country||"GLOBAL"; by[k]=(by[k]||0)+1; });
+  const t=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>k+" "+v).join(" · ");
+  toast(t||"Chưa có dữ liệu quốc gia.","warn");
+};
+streakShow();
 /* avatar mặc định khi chưa kết nối */
 $("avatar").src="https://cdn.discordapp.com/embed/avatars/5.png";
 renderAct();
