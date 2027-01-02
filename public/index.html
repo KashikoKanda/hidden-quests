@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Quest Ẩn</title>
 <style>
+
   :root{--bg:#08090d;--card:#12141c;--card2:#161925;--line:#242838;--txt:#e9ebf2;--mut:#8d95a9;--pri:#5865f2;--pri2:#8b5cf6;--ok:#3dd68c;--bad:#f6606f;--warn:#f5c451}
   *{box-sizing:border-box}
   html,body{margin:0}
@@ -82,44 +83,38 @@
   @keyframes tin{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
   .empty{text-align:center;color:var(--mut);font-size:12.5px;padding:40px 10px}
   @media(max-width:560px){.hero-in{flex-direction:column;align-items:flex-start}.av{width:56px;height:56px}}
+  .skel{height:132px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(100deg,#141824 30%,#1c2131 50%,#141824 70%);background-size:200% 100%;animation:sh 1.2s infinite}
+  @keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
+  .empty{padding:34px;text-align:center;color:var(--mut);font-size:13px;border:1px dashed var(--line);border-radius:14px}
+  .gifts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .gift{font-size:11px;background:rgba(245,196,81,.1);border:1px solid rgba(245,196,81,.28);color:#f5c451;padding:4px 8px;border-radius:8px}
+  .gift.none{background:rgba(255,255,255,.03);border-color:var(--line);color:var(--mut)}
+  .tag.cty{background:rgba(125,231,247,.1);border-color:rgba(125,231,247,.3);color:#7de7f7}
+  .tag.glob{background:rgba(255,255,255,.04);color:var(--mut)}
+  #toasts{position:fixed;right:16px;top:16px;display:flex;flex-direction:column;gap:8px;z-index:50}
+  .toast{background:#1a1f2e;border:1px solid var(--line);border-left:3px solid var(--pri);padding:10px 14px;border-radius:10px;font-size:12.5px;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .3s;max-width:320px}
+  .toast.ok{border-left-color:var(--ok)} .toast.bad{border-left-color:var(--bad)}
+  .bar{height:3px;background:#151926;border-radius:99px;overflow:hidden;margin:0 0 14px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri),var(--pri2));transition:width .35s}
+
 </style>
 </head>
 <body>
+<div id="toasts"></div>
 <div class="wrap">
-  <div id="toasts"></div>
 
-  <!-- LOGIN -->
-  <section id="loginView" class="card login fade">
-    <div class="brand">
-      <div class="logo">Q</div>
-      <div>
-        <h1>Quest Ẩn</h1>
-        <div class="sub">Nhận quest ẩn, mỗi quest đi proxy đúng quốc gia</div>
-      </div>
+  <div id="loginView">
+    <div class="card login fade">
+      <div class="brand"><div class="logo">Q</div><div><h1>Quest Ẩn</h1><div class="sub">Chỉ nhận quest ẩn, mọi request đi thẳng từ máy bạn</div></div></div>
+      <div class="field"><input id="tok" type="password" placeholder="Dán khối JSON Console (1:1 thiết bị) hoặc token Discord"/></div>
+      <button class="btn full" id="btnLogin">Đăng nhập</button>
+      <div class="hint">Không qua server, không proxy: trình duyệt của bạn gọi thẳng Discord nên IP và thiết bị luôn khớp phiên đang sống. Dán khối JSON Console để dùng đúng 1:1 thiết bị, hoặc token trần nếu chấp nhận định danh mặc định.</div>
     </div>
-    <div class="field">
-      <input id="tok" type="password" placeholder="Dán khối JSON Console (đúng 1:1 thiết bị) hoặc token trần" autocomplete="off" spellcheck="false"/>
-    </div>
-    <div class="field">
-      <select id="country" style="width:100%;background:#0c0e14;color:#e9ebf2;border:1px solid #242838;border-radius:12px;padding:12px 14px;font-size:12.5px;outline:none">
-        <option value="us">Hoa Kỳ (US) — qua proxy US</option>
-        <option value="gb">Anh (UK)</option>
-        <option value="ca">Canada (CA)</option>
-        <option value="de">Đức (DE)</option>
-        <option value="fr">Pháp (FR)</option>
-        <option value="es">Tây Ban Nha (ES)</option>
-        <option value="direct">Không proxy — đi thẳng IP server</option>
-      </select>
-    </div>
-    <button class="btn full" id="btnLogin">Đăng nhập</button>
-    <div class="hint">Một phiên dùng đúng MỘT IP: mọi request (đăng nhập, tải quest, nhận) đều đi qua proxy của nước bạn chọn. Đổi IP giữa chừng chính là thứ làm token bị thu hồi, nên web sẽ bỏ qua quest của nước khác thay vì nhảy IP.</div>
-  </section>
+  </div>
 
-  <!-- DASHBOARD -->
-  <section id="dashView" style="display:none">
+  <div id="dashView" style="display:none">
     <div class="hero fade">
-      <div class="hero-bg" id="heroBg"></div>
-      <div class="hero-veil"></div>
+      <div class="hero-bg" id="heroBg"></div><div class="hero-veil"></div>
       <div class="hero-in">
         <img class="av" id="avatar" alt="avatar"/>
         <div style="flex:1;min-width:0">
@@ -139,205 +134,19 @@
     <div class="bar"><i id="progress"></i></div>
 
     <div class="toolbar">
-      <div class="search">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8d95a9" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="text" placeholder="Tìm quest hoặc game..." />
-      </div>
       <div class="chips" id="chips">
-        <div class="chip on" data-f="ok">Nhận được</div>
-        <div class="chip" data-f="all">Tất cả</div>
-        <div class="chip" data-f="gift">Có quà</div>
-        <div class="chip" data-f="geo">Khoá vùng</div>
-        <div class="chip" data-f="global">Global</div>
+        <button class="chip on" data-f="all">Tất cả</button>
+        <button class="chip" data-f="gift">Có quà</button>
+        <button class="chip" data-f="region">Khoá vùng</button>
+        <button class="chip" data-f="global">Global</button>
       </div>
+      <div class="search"><input id="search" type="text" placeholder="Tìm quest hoặc game…"/></div>
       <button class="btn" id="btnAll">Nhận tất cả</button>
     </div>
 
-    <div class="grid" id="grid"></div>
-
-    <div class="card" style="margin-top:16px;padding:14px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <strong style="font-size:12.5px">Nhật ký hệ thống</strong>
-        <button class="btn ghost sm" id="btnLog">Xem nhật ký</button>
-      </div>
-      <pre id="syslog" style="display:none;margin:0;max-height:260px;overflow:auto;font-family:ui-monospace,monospace;font-size:10.5px;line-height:1.5;color:#aab3c8;white-space:pre-wrap;word-break:break-word"></pre>
-    </div>
-  </section>
+    <div id="list"></div>
+  </div>
 </div>
-
-<script>
-const $ = (i) => document.getElementById(i);
-const state = { sid:null, profile:null, items:[], filter:"all", q:"", busy:false, mine:0 };
-
-const toast = (msg, kind="") => {
-  const el = document.createElement("div");
-  el.className = "toast " + kind; el.textContent = msg;
-  $("toasts").appendChild(el);
-  setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateX(14px)"; el.style.transition = "all .25s"; }, 3200);
-  setTimeout(() => el.remove(), 3600);
-};
-const esc = (s) => String(s ?? "").replace(/[<>&"]/g, (c) => ({ "<":"&lt;", ">":"&gt;", "&":"&amp;", '"':"&quot;" }[c]));
-const avatarUrl = (id, h) => h ? `https://cdn.discordapp.com/avatars/${id}/${h}.${String(h).startsWith("a_")?"gif":"png"}?size=128` : `https://cdn.discordapp.com/embed/avatars/${(Number(id) >> 22) % 6}.png`;
-const bannerUrl = (id, h) => h ? `https://cdn.discordapp.com/banners/${id}/${h}.${String(h).startsWith("a_")?"gif":"png"}?size=600` : "";
-
-function timeLeft(iso){
-  if(!iso) return "";
-  const ms = Date.parse(iso) - Date.now();
-  if (ms <= 0) return "hết hạn";
-  const d = Math.floor(ms/86400000), h = Math.floor(ms%86400000/3600000);
-  return d > 0 ? `${d} ngày` : `${h} giờ`;
-}
-
-function skeletons(n=6){
-  $("grid").innerHTML = Array.from({length:n}).map(()=>'<div class="skel"></div>').join("");
-}
-
-function filtered(){
-  const q = state.q.trim().toLowerCase();
-  return state.items.filter(it => {
-    if (state.filter === "ok" && !it.allowed) return false;
-    if (state.filter === "gift" && !it.rewards?.length) return false;
-    if (state.filter === "geo" && !it.country) return false;
-    if (state.filter === "global" && it.country) return false;
-    if (!q) return true;
-    return (it.name||"").toLowerCase().includes(q) || (it.app||"").toLowerCase().includes(q) || (it.rewardText||"").toLowerCase().includes(q);
-  });
-}
-
-function render(){
-  const list = filtered();
-  $("stShown").textContent = list.length;
-  if (!list.length){ $("grid").innerHTML = '<div class="empty">Không có quest nào khớp bộ lọc.</div>'; return; }
-  $("grid").innerHTML = list.slice(0,150).map((it, i) => `
-    <div class="q" data-id="${it.id}" style="animation-delay:${Math.min(i*18,240)}ms">
-      <div class="q-top">
-        <div style="min-width:0">
-          <div class="q-name">${esc(it.name)}</div>
-          <div class="q-app">${esc(it.app || "—")}</div>
-        </div>
-        <span class="tag ${it.allowed ? (it.country?"geo":"glob") : "time"}">${esc(it.country || "GLOBAL")}${it.allowed ? "" : " · khác phiên"}</span>
-      </div>
-      <div class="tags">
-        <span class="tag">${esc(it.type || "?")}</span>
-        <span class="tag">${it.target||0}s</span>
-        ${it.expires_at ? `<span class="tag time">còn ${esc(timeLeft(it.expires_at))}</span>` : ""}
-      </div>
-      ${it.rewards?.length ? `<div class="gift">${it.rewards.slice(0,3).map(r=>`<span>🎁 ${esc(r.name)}</span>`).join("")}</div>` : ""}
-      <div class="q-foot">
-        <span class="state" data-state="${it.id}">${it.allowed ? "Sẵn sàng" : "Cần phiên nước " + esc(it.country)}</span>
-        <button class="btn sm" data-go="${it.id}" ${it.allowed ? "" : "disabled"}>Nhận</button>
-      </div>
-    </div>`).join("");
-  $("grid").querySelectorAll("[data-go]").forEach(b => b.onclick = () => run([state.items.find(x => x.id === b.dataset.go)]));
-}
-
-function setState(id, text, cls=""){ const el = document.querySelector(`[data-state="${id}"]`); if (el){ el.textContent = text; el.className = "state " + cls; } }
-function setBtn(id, html, disabled){ const b = document.querySelector(`[data-go="${id}"]`); if (b){ b.innerHTML = html; b.disabled = !!disabled; } }
-
-async function api(path, body, method="POST"){
-  const res = await fetch(path, { method, headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
-  let data = null; try { data = await res.json(); } catch {}
-  return { ok: res.ok, status: res.status, data };
-}
-
-async function login(){
-  const token = $("tok").value.trim();
-  if (!token) return toast("Dán token trước đã.", "bad");
-  const b = $("btnLogin"); b.disabled = true; b.innerHTML = '<span class="spinner"></span> Đang đăng nhập';
-  try{
-    const r = await api("/api/login", { token, country: $("country").value });
-    if (!r.ok){ toast(r.data?.error || `Lỗi ${r.status}`, "bad"); return; }
-    state.sid = r.data.sid; state.profile = r.data.profile;
-    $("loginView").style.display = "none"; $("dashView").style.display = "block";
-    const p = state.profile;
-    $("avatar").src = avatarUrl(p.id, p.avatar);
-    $("whoName").textContent = p.global_name || p.username;
-    $("whoId").textContent = `@${p.username} · ${p.id}`;
-    $("whoIdentity").textContent = r.data.identity === "1:1 thiet bi" ? "Định danh: 1:1 thiết bị (khối Console)" : "Định danh: client Discord cố định";
-    const bn = bannerUrl(p.id, p.banner);
-    $("heroBg").style.backgroundImage = bn ? `url(${bn})` : "linear-gradient(120deg,#232a52,#3a2350 60%,#1a2b3d)";
-    state.country = r.data.country; state.viaProxy = r.data.via_proxy;
-    toast(`Đã kết nối ${p.global_name || p.username} · ${String(r.data.country).toUpperCase()}${r.data.via_proxy ? " qua proxy" : " trực tiếp"}`, "ok");
-    await load();
-  } catch(e){ toast("Lỗi mạng: " + e.message, "bad"); }
-  finally { b.disabled = false; b.textContent = "Đăng nhập"; }
-}
-
-async function load(){
-  if (!state.sid) return;
-  skeletons();
-  $("progress").style.width = "30%";
-  try{
-    const r = await api(`/api/hidden?sid=${encodeURIComponent(state.sid)}`, null, "GET");
-    $("progress").style.width = "100%";
-    setTimeout(()=>$("progress").style.width = "0", 400);
-    if (!r.ok){ toast(r.data?.error || `Lỗi ${r.status}`, "bad"); $("grid").innerHTML = '<div class="empty">Không tải được danh sách.</div>'; return; }
-    state.items = r.data.hidden || [];
-    state.mine = r.data.mine || 0;
-    $("stHidden").textContent = state.items.length;
-    $("stMine").textContent = state.mine;
-    render();
-  } catch(e){ toast("Lỗi mạng: " + e.message, "bad"); }
-}
-
-async function run(items){
-  if (state.busy || !items?.length) return;
-  state.busy = true;
-  $("btnAll").disabled = true;
-  let ok = 0, lastHealth = 0;
-  for (let i = 0; i < items.length; i++){
-    const it = items[i];
-    setState(it.id, "Đang nhận…"); setBtn(it.id, '<span class="spinner"></span>', true);
-    $("progress").style.width = `${Math.round((i/items.length)*100)}%`;
-    try{
-      const r = await api("/api/enroll", { sid: state.sid, items: [it] });
-      const res = r.data?.results?.[0];
-      if (r.data?.health_after) lastHealth = r.data.health_after;
-      if (r.ok && res?.ok){
-        ok++;
-        setState(it.id, `Đã nhận${res.via_proxy ? " · proxy " + res.country : ""}`, "ok");
-        setBtn(it.id, "Xong", true);
-        state.items = state.items.filter(x => x.id !== it.id);
-        $("stHidden").textContent = state.items.length;
-      } else {
-        setState(it.id, `${res?.status || r.status}: ${(res?.message || r.data?.error || "").slice(0,60)}`, "bad");
-        setBtn(it.id, "Thử lại", false);
-      }
-    } catch(e){ setState(it.id, "Lỗi mạng", "bad"); setBtn(it.id, "Thử lại", false); }
-    if (items.length > 1) await new Promise(r => setTimeout(r, 900));
-  }
-  $("progress").style.width = "100%";
-  setTimeout(()=>$("progress").style.width = "0", 500);
-  state.busy = false; $("btnAll").disabled = false;
-  if (items.length > 1) toast(`Nhận xong ${ok}/${items.length} quest`, ok ? "ok" : "bad");
-  if (lastHealth) toast(lastHealth === 200 ? "Token vẫn sống sau khi nhận" : `Token đã chết sau khi nhận (${lastHealth})`, lastHealth === 200 ? "ok" : "bad");
-}
-
-let logTimer = null;
-$("btnLog").onclick = async () => {
-  const el = $("syslog");
-  if (el.style.display === "none") {
-    el.style.display = "block";
-    const pull = async () => {
-      try { const r = await fetch("/api/log"); const d = await r.json();
-        el.textContent = (d.lines || []).map(x => `${x.t.slice(11,19)} ${x.kind}${x.path ? " " + x.path : ""}${x.label ? " " + x.label : ""}${x.status ? " → " + x.status : ""}${x.country ? " [" + x.country + "]" : ""}${x.via ? " " + x.via : ""}${x.msg ? " · " + x.msg : ""}`).join("\n");
-        el.scrollTop = el.scrollHeight;
-      } catch {}
-    };
-    await pull(); logTimer = setInterval(pull, 3000);
-  } else { el.style.display = "none"; clearInterval(logTimer); }
-};
-
-$("btnLogin").onclick = login;
-$("tok").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
-$("btnReload").onclick = load;
-$("btnAll").onclick = () => run(filtered().filter(x => x.allowed).slice(0, 60));
-$("q").oninput = (e) => { state.q = e.target.value; render(); };
-$("chips").onclick = (e) => {
-  const c = e.target.closest(".chip"); if (!c) return;
-  [...$("chips").children].forEach(x => x.classList.toggle("on", x === c));
-  state.filter = c.dataset.f; render();
-};
-</script>
+<script src="/app.js"></script>
 </body>
 </html>
