@@ -20,7 +20,6 @@
 body.comet{ --a1:#0e7490; --a2:#22d3ee; --stroke:rgba(34,211,238,.22); --stroke2:rgba(34,211,238,.5);
   --grad:linear-gradient(90deg,var(--a1),var(--a2)); }
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{
   font-family:ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
   background:var(--bg); color:var(--text); overflow-x:hidden; line-height:1.5;
@@ -61,63 +60,24 @@ input{font-family:inherit}
 .crystal.c3{width:60px;height:60px;animation-duration:12s;opacity:.3}
 @keyframes crystalFloat{from{transform:translateY(-14px) rotate(8deg)}to{transform:translateY(16px) rotate(-6deg)}}
 
-/* ---------- intro (sign-in screen) ---------- */
-#intro{position:fixed;inset:0;z-index:200;background:#08070d;overflow:hidden;
-  transition:opacity .7s ease,visibility .7s}
-#intro.gone{opacity:0;visibility:hidden;pointer-events:none}
-.intro-stars,.intro-moon,.intro-planet-wrap{position:absolute}
-.intro-planet-wrap{right:-16vw;top:-14vh;width:64vw;max-width:980px;aspect-ratio:1;will-change:transform}
-.intro-planet{position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(circle at 31% 67%, #f2a6e3 0%, #c05fd6 11%, #7b4dff 33%, #3b2a8f 60%, #171040 100%);
-  box-shadow:0 0 220px 70px rgba(123,77,255,.30), inset -50px -40px 140px rgba(5,0,20,.7);
-  animation:planetPulse 8s ease-in-out infinite}
-.intro-planet::after{content:"";position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(circle at 24% 76%, rgba(255,255,255,.9), rgba(255,255,255,0) 9%)}
-@keyframes planetPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
-.intro-halo{position:absolute;inset:-16%;border-radius:50%;
-  background:radial-gradient(circle,rgba(123,77,255,.18),transparent 62%);filter:blur(8px)}
-.intro-moon{left:12vw;top:14vh;width:120px;height:120px;border-radius:50%;
-  background:radial-gradient(circle at 38% 34%,#4c4560,#241f33);filter:blur(12px);opacity:.7}
-.intro-card{position:absolute;left:50%;top:50%;transform:translate(-78%,-50%);width:min(350px,calc(100vw - 40px));
-  padding:34px 32px;border-radius:22px;background:rgba(19,15,30,.82);
-  border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
-  box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 90px rgba(123,77,255,.14);
-  animation:cardIn .9s cubic-bezier(.2,.8,.25,1) both}
-@keyframes cardIn{from{opacity:0;transform:translate(-78%,-42%)}to{opacity:1;transform:translate(-78%,-50%)}}
-.intro-card::before{content:"";position:absolute;inset:0;border-radius:22px;pointer-events:none;
-  background:radial-gradient(420px 200px at 110% -10%,rgba(192,95,214,.16),transparent 60%)}
-.intro-card h2{font-size:28px;font-weight:600;letter-spacing:.5px}
-.intro-sub{margin:6px 0 26px;font-size:13px;color:#9a97a8}
+/* ---------- lock / unlock states ---------- */
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;letter-spacing:.4px}
-.intro-card input{width:100%;padding:11px 12px;margin-bottom:12px;border-radius:10px;font-size:13px;
-  background:rgba(255,255,255,.04);border:1px solid #7d7a8c;color:#e8e6ee;outline:none;transition:border .25s, box-shadow .25s}
-.intro-card input:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px rgba(139,92,246,.18)}
-.intro-card input::placeholder{color:#78748a}
-.pw-wrap{position:relative}
-.pw-wrap input{padding-right:56px}
-.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:6px 10px;
-  font-size:12px;color:#9a97a8;border-radius:7px}
-.pw-toggle:hover{color:#fff;background:rgba(255,255,255,.06)}
-.intro-links{display:flex;justify-content:space-between;margin:2px 2px 18px;font-size:12px}
-.intro-links a{color:#8f8ba0;transition:color .2s}
-.intro-links a:hover{color:#d6d2e4}
-.join-link{color:#6d5bf5!important;font-weight:600}
-.btn-grad{width:100%;padding:12px;border-radius:10px;font-size:14px;font-weight:600;color:#fff;
-  background:linear-gradient(90deg,#8b2fd6,#a855f7);box-shadow:0 8px 26px rgba(139,47,214,.42);
-  transition:transform .2s,box-shadow .2s,filter .2s}
-.btn-grad:hover{transform:translateY(-1px);filter:brightness(1.1);box-shadow:0 12px 32px rgba(139,47,214,.55)}
-.divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:#6f6a80;font-size:11px}
-.divider::before,.divider::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.1)}
-.btn-apple{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:11px;
-  border-radius:10px;font-size:13px;color:#e8e6ee;background:rgba(255,255,255,.06);
-  border:1px solid rgba(255,255,255,.14);transition:background .2s}
-.btn-apple:hover{background:rgba(255,255,255,.1)}
-.btn-apple svg{width:16px;height:16px;fill:#e8e6ee}
-.intro-join{margin-top:18px;text-align:center;font-size:12px;color:#8f8ba0}
-.intro-skip{position:absolute;top:22px;right:26px;padding:9px 16px;border-radius:999px;font-size:12.5px;
-  color:#bdb8d3;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
-  backdrop-filter:blur(8px);transition:background .2s,color .2s}
-.intro-skip:hover{background:rgba(139,92,246,.25);color:#fff}
+.secret{filter:blur(8px);opacity:.5;pointer-events:none;user-select:none;transition:filter .8s ease,opacity .8s ease}
+body.connected .secret{filter:blur(0);opacity:1}
+.hide{display:none!important}
+.lock-panel{display:flex;flex-direction:column;align-items:center;gap:7px;padding:26px 16px;text-align:center;
+  border:1px dashed rgba(139,92,246,.32);border-radius:14px;background:rgba(124,58,237,.05)}
+.lock-panel .lp-ic{font-size:22px}
+.lock-panel b{font-size:13px}
+.lock-panel span{font-size:11.5px;color:var(--muted2);max-width:220px;line-height:1.5}
+.lock-tag{font-size:12px}
+body.connected .lock-tag{display:none}
+.access-card.locked-card{animation:cardGlow 2.6s ease-in-out infinite}
+@keyframes cardGlow{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:var(--shadow),0 0 0 4px rgba(139,92,246,.25),0 0 36px rgba(124,58,237,.4)}}
+.access-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.access-status{font-size:10px;font-weight:700;letter-spacing:.6px;padding:4px 10px;border-radius:99px;
+  color:#fca5a5;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);white-space:nowrap}
+.access-status.ok{color:#86efac;background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.35)}
 
 /* ---------- nav ---------- */
 #nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:90;
@@ -165,7 +125,12 @@ input{font-family:inherit}
 /* ---------- shared ---------- */
 .container{width:min(1240px,calc(100% - 44px));margin:0 auto}
 main{padding-top:104px}
-section{padding:84px 0 30px;scroll-margin-top:96px}
+section{padding:84px 0 30px}
+.view{display:none}
+.view.active{display:block;animation:viewIn .5s cubic-bezier(.2,.8,.25,1)}
+.view.leaving{animation:viewOut .16s ease forwards}
+@keyframes viewIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes viewOut{to{opacity:0;transform:translateY(-12px)}}
 .sec-head{text-align:center;margin-bottom:38px}
 .sec-kicker{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;margin-bottom:14px;
   font-size:11px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;color:var(--a2);
@@ -197,7 +162,7 @@ section{padding:84px 0 30px;scroll-margin-top:96px}
 .hero-main{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:10px}
 .hero-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;margin-bottom:20px;
   font-size:11px;font-weight:700;letter-spacing:2.2px;color:#d6c8ff;background:rgba(124,58,237,.16);border:1px solid var(--stroke2)}
-.hero-title{font-size:clamp(38px,4.6vw,62px);line-height:1.04;font-style:italic;font-weight:800;letter-spacing:.5px;margin-bottom:8px}
+.hero-title{font-size:clamp(34px,4.6vw,62px);line-height:1.04;font-style:italic;font-weight:800;letter-spacing:.5px;margin-bottom:8px}
 .hero-title .ln2{display:block;margin-top:6px;background:linear-gradient(90deg,#e879f9,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero-lead{margin-top:18px;font-size:16.5px;font-weight:700;color:#e4defe}
 .hero-desc{margin-top:6px;font-size:14px;color:var(--muted);max-width:430px}
@@ -360,6 +325,8 @@ section{padding:84px 0 30px;scroll-margin-top:96px}
 .qrow + .qrow{margin-top:10px}
 .q-emoji{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:20px;
   background:linear-gradient(150deg,rgba(139,92,246,.22),rgba(34,211,238,.1));border:1px solid var(--stroke)}
+.q-emoji.locked{background:rgba(255,255,255,.03);border-style:dashed;border-color:rgba(139,92,246,.5);animation:qFloat 3s ease-in-out infinite}
+@keyframes qFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .q-info{flex:1;min-width:0}
 .q-title{font-size:13px;font-weight:700;line-height:1.25}
 .q-desc{font-size:11px;color:var(--muted2);line-height:1.3}
@@ -388,7 +355,9 @@ section{padding:84px 0 30px;scroll-margin-top:96px}
   background:rgba(255,255,255,.035);border:1px solid var(--stroke);transition:all .25s}
 .tab:hover{color:#fff}
 .tab.active{color:#fff;background:var(--grad);border-color:transparent;box-shadow:0 8px 22px rgba(124,58,237,.4)}
-.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.claim-count{margin-left:auto;align-self:center;padding:7px 14px;border-radius:99px;font-size:12px;font-weight:700;
+  color:var(--gold);background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);white-space:nowrap}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:18px}
 .board .qrow{flex-direction:column;align-items:stretch;gap:12px;padding:18px}
 .board .q-top{display:flex;align-items:center;gap:12px}
 .board .q-meta{flex-direction:row;align-items:center}
@@ -396,7 +365,7 @@ section{padding:84px 0 30px;scroll-margin-top:96px}
 .board .q-bar-row .bar{flex:1;height:8px}
 
 /* ---------- rewards ---------- */
-.rewards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.rewards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:20px}
 .reward-card{padding:24px 20px;position:relative;overflow:hidden;transition:transform .3s, box-shadow .3s}
 .reward-card:hover{transform:translateY(-5px);box-shadow:0 26px 60px rgba(3,0,12,.6), 0 0 40px rgba(124,58,237,.14)}
 .reward-card::before{content:"";position:absolute;top:-40px;right:-40px;width:130px;height:130px;border-radius:50%;
@@ -523,9 +492,11 @@ footer p{max-width:560px;margin:0 auto 6px;line-height:1.7}
   .hero-bottom{grid-template-columns:240px 1fr 1fr}
 }
 @media (max-width:700px){
-  .intro-card{left:50%;transform:translate(-50%,-50%);animation:none}
-  .intro-planet-wrap{right:-55vw;top:-10vh;width:110vw}
-  .intro-moon{display:none}
+  .hero-bottom{grid-template-columns:1fr}
+  .status-pill span{display:none}
+  .nav-pills a{padding:6px 8px;font-size:11.5px;gap:0}
+  .nav-pills a .ic{display:none}
+  .nav-pills{gap:4px;padding:4px}
 }
 @media (max-width:1000px){
   .nav-pills{position:static;transform:none;order:3;overflow-x:auto;scrollbar-width:none;margin-top:8px}
@@ -540,6 +511,10 @@ footer p{max-width:560px;margin:0 auto 6px;line-height:1.7}
   .phone{display:none}
   .hero-aside{grid-template-columns:1fr}
   .brand-txt span{display:none}
+  .hero-copy{text-align:center}
+  .hero-desc{margin-left:auto;margin-right:auto}
+  .hero-bullets li{justify-content:center}
+  .access-card{margin:24px auto 0}
 }
 @media (max-width:620px){
   .hero-bottom{grid-template-columns:1fr}
@@ -550,9 +525,24 @@ footer p{max-width:560px;margin:0 auto 6px;line-height:1.7}
   .access-card{max-width:none}
   section{padding:64px 0 20px}
 }
+@media (max-width:640px){
+  #toasts{left:14px;right:14px;bottom:16px}
+  .toast{max-width:none;min-width:0}
+  /* hero quest rows: reward + button move to their own full-width row */
+  .hero-aside .qrow{flex-wrap:wrap;row-gap:10px}
+  .hero-aside .q-meta{flex-direction:row;width:100%;align-items:center;justify-content:space-between}
+  /* quest board cards: meta wraps below the title */
+  .board .q-top{flex-wrap:wrap;row-gap:10px}
+  .board .q-meta{width:100%;justify-content:space-between}
+  /* leaderboard: progress bar gets its own full-width line */
+  .lb-row{flex-wrap:wrap;row-gap:9px;padding:13px 14px}
+  .lb-mid{order:10;width:100%;padding:0}
+  .lb-orbs{width:auto}
+}
+#intro{display:none!important}
 </style>
 </head>
-<body class="lock">
+<body>
 
 <!-- ============ SVG SPRITE ============ -->
 <svg style="display:none" aria-hidden="true">
@@ -584,31 +574,6 @@ footer p{max-width:560px;margin:0 auto 6px;line-height:1.7}
   <span class="crystal c2" style="top:64%;left:12%"></span>
   <span class="crystal c3" style="top:30%;right:10%"></span>
   <span class="crystal c2" style="top:78%;right:16%"></span>
-</div>
-
-<!-- ============ INTRO / SIGN IN ============ -->
-<div id="intro" role="dialog" aria-label="Sign in">
-  <div id="introStars" style="position:absolute;inset:0"></div>
-  <div class="intro-moon"></div>
-  <div class="intro-planet-wrap" data-parallax="18">
-    <div class="intro-halo"></div>
-    <div class="intro-planet"></div>
-  </div>
-  <form class="intro-card" id="introForm" autocomplete="off">
-    <h2>Secure Access</h2>
-    <p class="intro-sub">Dán khối JSON Console để kết nối 1:1 thiết bị</p>
-    <textarea id="introBlock" class="mono" rows="4" placeholder="Dán khối JSON Console vào đây..." style="width:100%;resize:vertical;min-height:92px"></textarea>
-    <button type="submit" class="btn-grad mono" style="margin-top:12px">Connect Now &rarr;</button>
-    <details class="intro-links" style="margin-top:14px;text-align:left">
-      <summary style="cursor:pointer;font-size:12px">Cách lấy khối JSON (3 bước)</summary>
-      <ol style="font-size:12px;line-height:1.6;margin:8px 0 0 16px">
-        <li>Mở <b>discord.com</b>, đăng nhập, bấm <b>F12</b>.</li>
-        <li>Tab <b>Console</b>, dán lệnh bên dưới rồi Enter, chờ khung hiện ra.</li>
-        <li>Bấm <b>Sao chép</b> trong khung, dán vào ô trên.</li>
-      </ol>
-      <button type="button" class="btn-apple mono" id="btnSnip" style="margin-top:10px;width:100%">Sao chép lệnh Console</button>
-    </details>
-  </form>
 </div>
 
 <!-- ============ NAV ============ -->
@@ -643,30 +608,33 @@ footer p{max-width:560px;margin:0 auto 6px;line-height:1.7}
 
 <main>
 <!-- ============ HERO ============ -->
-<section id="home" class="container">
+<section id="home" class="container view active">
   <div class="hero">
     <div class="hero-main">
-      <div>
+      <div class="hero-copy">
         <span class="hero-chip">✦ Quest &amp; Orb System</span>
-        <h1 class="hero-title">Complete Quests<span class="ln2">Earn Orbs</span></h1>
+        <h1 class="hero-title">Claim Hidden Quests<span class="ln2">Earn Orbs</span></h1>
         <p class="hero-lead">Connect. Explore. Get Rewards.</p>
-        <p class="hero-desc">Join the Discord ecosystem, finish quests and collect amazing rewards with Orbs!</p>
+        <p class="hero-desc">Join the Discord ecosystem, receive hidden quests and claim amazing rewards with Orbs!</p>
         <ul class="hero-bullets">
-          <li>Daily Quests — fresh missions every day</li>
+          <li>Hidden Quests — secret drops, claim to reveal</li>
           <li>Exclusive Rewards — Nitro, boosts, skins</li>
           <li>Global Leaderboard — compete with friends</li>
         </ul>
-        <div class="access-card" id="accessCard">
-          <div class="access-title"><svg class="ic"><use href="#i-lock"/></svg>Secure Access</div>
-          <p class="access-sub">Dán khối JSON Console để kết nối tài khoản</p>
+        <div class="access-card locked-card" id="accessCard">
+          <div class="access-head">
+            <div class="access-title"><svg class="ic"><use href="#i-lock"/></svg>Secure Access</div>
+            <span class="access-status mono" id="accessStatus">Not connected</span>
+          </div>
+          <p class="access-sub">Paste your Discord Token to unlock your dashboard stats</p>
           <div class="token-row">
-            <input type="password" id="tokenInput" class="mono" placeholder="Dán khối JSON Console..." aria-label="Discord Token">
+            <input type="password" id="tokenInput" class="mono" placeholder="Paste your Discord Token..." aria-label="Discord Token">
             <button type="button" class="token-eye mono" id="tokenEye">Show</button>
           </div>
           <button class="btn-connect mono" id="connectBtn">
             <svg class="ic ic-sm"><use href="#i-zap"/></svg><span>Connect Now &rarr;</span>
           </button>
-          <p class="access-note"><svg class="ic" style="width:13px;height:13px"><use href="#i-lock"/></svg>Your data is safe &amp; secure</p>
+          <p class="access-note"><svg class="ic" style="width:13px;height:13px"><use href="#i-lock"/></svg>Your data is safe &amp; secure — stats unlock instantly</p>
         </div>
       </div>
       <div class="hero-scene" aria-hidden="true" data-parallax="-7">
@@ -684,14 +652,14 @@ footer p{max-width:560px;margin:0 auto 6px;line-height:1.7}
         <div class="phone" id="phone" aria-hidden="true">
           <div class="phone-screen">
             <div class="ph-brand"><svg><use href="#i-discord"/></svg><b>Discord</b><span style="font-size:9px;color:#8f87ad;margin-left:2px">Quest &amp; Orb</span></div>
-            <div class="ph-h"><span>Complete Quests<br>Earn Orbs</span></div>
-            <p class="ph-sub">Finish quests, collect Orbs ✦ and unlock amazing rewards.</p>
+            <div class="ph-h"><span>Claim Hidden Quests<br>Earn Orbs</span></div>
+            <p class="ph-sub">Claim hidden quests, reveal Orbs ✦ and unlock amazing rewards.</p>
             <div class="ph-input mono">Discord Token...</div>
             <div class="ph-btn mono">Enter Token</div>
             <div class="ph-chips"><span>Quests</span><span>Rewards</span><span>Leaderboard</span></div>
             <div class="ph-stats">
-              <div class="ph-stat"><b>3,750 ✦</b><span>Orbs</span></div>
-              <div class="ph-stat"><b>Lv 12</b><span>Level</span></div>
+              <div class="ph-stat"><b id="phOrbs">•••• ✦</b><span>Orbs</span></div>
+              <div class="ph-stat"><b id="phLv">Lv —</b><span>Level</span></div>
             </div>
           </div>
         </div>
@@ -700,7 +668,7 @@ footer p{max-width:560px;margin:0 auto 6px;line-height:1.7}
           <div class="streak-top">
             <div class="streak-flame" id="streakChest">🧰</div>
             <div>
-              <div class="streak-num" id="streakNum">3 <small>Days</small></div>
+              <div class="streak-num" id="streakNum">•• <small>Days</small></div>
               <p class="streak-sub">Keep going for bigger rewards!</p>
             </div>
           </div>
@@ -730,30 +698,30 @@ footer p{max-width:560px;margin:0 auto 6px;line-height:1.7}
           </div>
           <span class="p-badge">Discord Member</span>
         </div>
-        <div class="p-lvl"><span>Level <b id="lvlNum">12</b></span><span class="mono" id="xpText">2,450 / 5,000 XP</span></div>
+        <div class="p-lvl"><span>Level <b id="lvlNum">—</b></span><span class="mono" id="xpText">•••• / 5,000 XP</span></div>
         <div class="bar"><i id="xpBar"></i></div>
       </div>
 
       <div class="card aside-card reveal" style="--d:.12s">
         <div class="card-head">
-          <span class="card-title">Quest ẩn khả dụng</span>
+          <span class="card-title">Your Orbs <span class="lock-tag">🔒</span></span>
           <button class="link-btn" id="histBtn">View History <svg class="ic" style="width:12px;height:12px"><use href="#i-arrow"/></svg></button>
         </div>
         <div class="orbs-row">
           <div class="orb-sphere"></div>
           <div>
-            <span class="orbs-val" id="orbsVal"><span id="orbsValNum">0</span> <span class="unit">✦</span></span>
-            <span class="orbs-delta">+250</span>
+            <span class="orbs-val" id="orbsVal"><span id="orbsValNum">••••</span> <span class="unit">✦</span></span>
+            <span class="orbs-delta hide" id="orbsDelta">+250</span>
           </div>
         </div>
         <div class="spark-wrap">
-          <svg id="spark" width="100%" height="46" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <svg id="spark" class="secret" width="100%" height="46" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"></svg>
         </div>
       </div>
 
       <div class="card aside-card reveal" style="--d:.2s">
         <div class="card-head">
-          <span class="card-title">Đang mở</span>
+          <span class="card-title">Hidden Quests</span>
           <a class="link-btn" href="#quests" data-goto="quests">View All <svg class="ic" style="width:12px;height:12px"><use href="#i-arrow"/></svg></a>
         </div>
         <div id="heroQuests"></div>
@@ -771,23 +739,24 @@ footer p{max-width:560px;margin:0 auto 6px;line-height:1.7}
 </section>
 
 <!-- ============ QUEST BOARD ============ -->
-<section id="quests" class="container">
+<section id="quests" class="container view">
   <div class="sec-head reveal">
-    <span class="sec-kicker"><svg class="ic ic-sm"><use href="#i-zap"/></svg> Quest Board</span>
-    <h2>Complete Quests <span class="grad-txt">Earn Orbs</span></h2>
-    <p>Finish missions across your Discord ecosystem — every quest grants Orbs ✦ and XP to level up your profile.</p>
+    <span class="sec-kicker"><svg class="ic ic-sm"><use href="#i-zap"/></svg> Hidden Quest Board</span>
+    <h2>Claim <span class="grad-txt">Hidden Quests</span></h2>
+    <p>Secret quests drop in from the ecosystem — claim them to reveal hidden Orb rewards. No tasks, no missions — just claim and receive.</p>
   </div>
   <div class="tabs reveal" id="questTabs">
-    <button class="tab active" data-cat="all">Tất cả</button>
-    <button class="tab" data-cat="region">Khoá vùng</button>
-    <button class="tab" data-cat="global">Global</button>
-    <button class="tab" data-cat="reward">Có quà</button>
+    <button class="tab active" data-cat="all">All Quests</button>
+    <button class="tab" data-cat="daily">Daily</button>
+    <button class="tab" data-cat="weekly">Weekly</button>
+    <button class="tab" data-cat="special">Special</button>
+    <span class="claim-count mono" id="claimCount">0/9 claimed</span>
   </div>
   <div class="board" id="questBoard"></div>
 </section>
 
 <!-- ============ REWARDS ============ -->
-<section id="rewards" class="container">
+<section id="rewards" class="container view">
   <div class="sec-head reveal">
     <span class="sec-kicker"><svg class="ic ic-sm"><use href="#i-gift"/></svg> Rewards Vault</span>
     <h2>Redeem <span class="grad-txt">Exclusive Rewards</span></h2>
@@ -795,24 +764,24 @@ footer p{max-width:560px;margin:0 auto 6px;line-height:1.7}
   </div>
   <div class="balance-strip reveal">
     <div class="orb-sphere"></div>
-    <b id="balanceNum">3,750</b>
+    <b id="balanceNum">••••</b>
     <span>Orbs available</span>
   </div>
   <div class="rewards-grid" id="rewardsGrid"></div>
 </section>
 
 <!-- ============ LEADERBOARD ============ -->
-<section id="leaderboard" class="container">
+<section id="leaderboard" class="container view">
   <div class="sec-head reveal">
     <span class="sec-kicker"><svg class="ic ic-sm"><use href="#i-crown"/></svg> Global Leaderboard</span>
     <h2>Top <span class="grad-txt">Orb Hunters</span></h2>
-    <p>Complete quests to climb the ranks — the board updates live as you earn.</p>
+    <p>Claim hidden quests to climb the ranks — the board updates live as you earn.</p>
   </div>
   <div class="lb-list" id="lbList"></div>
 </section>
 
 <!-- ============ FAQ ============ -->
-<section id="faq" class="container">
+<section id="faq" class="container view">
   <div class="sec-head reveal">
     <span class="sec-kicker"><svg class="ic ic-sm"><use href="#i-help"/></svg> FAQ</span>
     <h2>Questions <span class="grad-txt">&amp; Answers</span></h2>
@@ -861,6 +830,542 @@ footer p{max-width:560px;margin:0 auto 6px;line-height:1.7}
 
 <div id="toasts"></div>
 
-<script src="/app.js"></script>
+<script>
+"use strict";
+(function(){
+const $=(s,c=document)=>c.querySelector(s);
+const $$=(s,c=document)=>[...c.querySelectorAll(s)];
+const fmt=n=>n.toLocaleString("en-US");
+const icon=(n,cls="ic")=>`<svg class="${cls}"><use href="#i-${n}"/></svg>`;
+
+/* ================= STATE ================= */
+const state={
+  orbs:3750, xp:2450, xpMax:5000, level:12,
+  streak:3, streakClaimed:false, connected:false, confetti:true,
+  quests:[
+    {id:"h1",cat:"daily",  emoji:"🌙",hidden:"Hidden Quest #D-01",title:"Night Owl Drop",   desc:"A secret gift for night owls",      pts:300, xp:120},
+    {id:"h2",cat:"daily",  emoji:"🌅",hidden:"Hidden Quest #D-02",title:"Early Bird Gift", desc:"Claimed before the sun rises",      pts:250, xp:100},
+    {id:"h3",cat:"daily",  emoji:"🧋",hidden:"Hidden Quest #D-03",title:"Midday Cache",    desc:"A mystery box at lunch time",       pts:350, xp:140},
+    {id:"h4",cat:"weekly", emoji:"💎",hidden:"Hidden Quest #W-01",title:"Mystery Orb Vault",desc:"A vault packed with Orbs",        pts:750, xp:300},
+    {id:"h5",cat:"weekly", emoji:"📺",hidden:"Hidden Quest #W-02",title:"Streamer Surprise",desc:"Dropped by a mystery streamer",   pts:1000,xp:400},
+    {id:"h6",cat:"weekly", emoji:"🎮",hidden:"Hidden Quest #W-03",title:"Squad Bonus",     desc:"Hidden loot for your squad",        pts:800, xp:320},
+    {id:"h7",cat:"special",emoji:"🏆",hidden:"Hidden Quest #S-01",title:"Founder's Chest", desc:"A chest from the founders",         pts:500, xp:200},
+    {id:"h8",cat:"special",emoji:"🎉",hidden:"Hidden Quest #S-02",title:"Anniversary Drop",desc:"One-time anniversary gift",         pts:1200,xp:480},
+    {id:"h9",cat:"special",emoji:"🐉",hidden:"Hidden Quest #S-03",title:"Legendary Cache", desc:"The rarest drop of all",            pts:1500,xp:600}
+  ],
+  redeemed:new Set(),
+  history:[
+    {emoji:"🧰",label:"Daily streak bonus",amount:+150,time:Date.now()-2*60e3},
+    {emoji:"⬆️",label:"Reached Level 12",amount:0,time:Date.now()-5*60e3},
+    {emoji:"🌐",label:"Joined the server",amount:+250,time:Date.now()-26*60e3},
+    {emoji:"❓",label:"Hidden quest revealed",amount:+300,time:Date.now()-3*3600e3}
+  ],
+  activities:[
+    {emoji:"🧰",bg:"rgba(245,158,11,.18)",text:'Daily streak bonus: <b>+100 Orbs</b>',time:Date.now()-2*60e3},
+    {emoji:"⬆️",bg:"rgba(139,92,246,.18)",text:'You reached <b>Level 12</b>',time:Date.now()-5*60e3},
+    {emoji:"🎖️",bg:"rgba(34,211,238,.16)",text:'You unlocked the <b>"Quest Explorer"</b> badge',time:Date.now()-64*60e3}
+  ]
+};
+const REWARDS=[
+  {id:"nitro1", emoji:"🚀", name:"Nitro — 1 Month", desc:"Custom everywhere, HD streaming & big uploads", cost:3000},
+  {id:"boost",  emoji:"💜", name:"Server Boost ×2", desc:"Power up your favorite community server", cost:2500},
+  {id:"skin",   emoji:"🎮", name:"Game Skin Pack",  desc:"Skins for this season's popular games", cost:1200},
+  {id:"badge",  emoji:"🎖️", name:"Custom Badge",    desc:"Show off your quest legend on your profile", cost:800},
+  {id:"stick",  emoji:"✨", name:"Sticker Pack",     desc:"Exclusive Quest & Orb stickers", cost:500},
+  {id:"nitro3", emoji:"🌟", name:"Nitro — 3 Months", desc:"The ultimate upgrade for true legends", cost:7500}
+];
+const LB=[
+  {name:"NovaStar",   lvl:18, orbs:8920},
+  {name:"PixelWitch",lvl:16, orbs:7610},
+  {name:"ZenFox",    lvl:15, orbs:6900},
+  {name:"MoonRunner",lvl:11, orbs:3540},
+  {name:"EchoDrift", lvl:10, orbs:3120},
+  {name:"LilyBit",   lvl:9,  orbs:2980}
+];
+const FAQ=[
+  {q:"What is Quest & Orb?",a:"A gamified layer for Discord communities: hidden quests drop into your dashboard — claim them to reveal Orb rewards, climb the leaderboard and redeem exclusive perks."},
+  {q:"How do I earn Orbs?",a:"Claim hidden quests — every drop hides a secret Orb reward revealed instantly when you claim it. Keep your daily streak alive and stay connected for more drops."},
+  {q:"What can I redeem with Orbs?",a:"Nitro, server boosts, game skins, custom badges and sticker packs — check the Rewards Vault for current costs. New drops appear every season."},
+  {q:"When do hidden quests drop?",a:"Daily drops arrive at midnight UTC, weekly drops every Monday, and special drops appear at random — claim them fast before they're gone."},
+  {q:"Is this affiliated with Discord?",a:"No — this is an interactive concept demo built for fun. Discord is a trademark of Discord Inc."}
+];
+
+/* ================= TOASTS ================= */
+function toast(msg,type="info"){
+  const t=document.createElement("div");
+  t.className="toast "+type;
+  const ic=type==="ok"?"✓":type==="warn"?"!":"✦";
+  t.innerHTML=`<span class="t-ic">${ic}</span><span>${msg}</span>`;
+  $("#toasts").appendChild(t);
+  setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),450)},3400);
+}
+
+/* ================= CONFETTI ================= */
+function burst(x,y){
+  if(!state.confetti) return;
+  const colors=["#e879f9","#22d3ee","#8b5cf6","#f5b23c","#4ade80"];
+  for(let i=0;i<26;i++){
+    const s=document.createElement("i");
+    s.className="confetti";
+    s.textContent=Math.random()<.5?"✦":"✧";
+    s.style.left=x+(Math.random()*120-60)+"px";
+    s.style.top=y+"px";
+    s.style.color=colors[i%colors.length];
+    s.style.animationDelay=(Math.random()*.35)+"s";
+    s.style.fontSize=(10+Math.random()*10)+"px";
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),2000);
+  }
+}
+
+/* ================= STARS ================= */
+function seedStars(el,n){
+  const f=document.createDocumentFragment();
+  for(let i=0;i<n;i++){
+    const s=document.createElement("i");
+    s.className="star";
+    const z=Math.random();
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${1+z*2}px;height:${1+z*2}px;--d:${2+Math.random()*4}s;--dl:${-Math.random()*4}s;opacity:${.15+z*.6}`;
+    f.appendChild(s);
+  }
+  el.appendChild(f);
+}
+seedStars($("#bgStars"),140);
+
+/* ================= LOCK / UNLOCK ================= */
+function gate(){
+  toast("Paste your Discord token first — see Secure Access 🔓","warn");
+  const onHome=()=>{
+    $("#accessCard").scrollIntoView({behavior:"smooth",block:"center"});
+    setTimeout(()=>$("#tokenInput").focus({preventScroll:true}),600);
+  };
+  const cur=document.querySelector(".view.active");
+  if(cur&&cur.id==="home") onHome();
+  else{switchView("home");setTimeout(onHome,430);}
+}
+function unlock(){
+  state.connected=true;
+  document.body.classList.add("connected");
+  const ac=$("#accessCard");
+  ac.classList.remove("locked-card");
+  const st=$("#accessStatus");
+  st.textContent="Connected ✓";
+  st.classList.add("ok");
+  $("#orbsDelta").classList.remove("hide");
+  $("#streakNum").innerHTML=`${state.streak} <small>Days</small>`;
+  $("#phOrbs").textContent=fmt(state.orbs)+" ✦";
+  $("#phLv").textContent="Lv "+state.level;
+  $("#balanceNum").textContent=fmt(state.orbs)+" ✦";
+  renderHeroQuests(); renderBoard(); renderActivities(); renderHistory(); renderLeaderboard();
+  setTimeout(()=>{countUp($("#orbsValNum"),state.orbs,1300);if(spkPath)spkPath.style.strokeDashoffset=0},250);
+  setTimeout(()=>renderProfile(),650);
+  toast("Unlocked! Welcome back, @Kakaanj#0001 ✦","ok");
+  const r=ac.getBoundingClientRect();
+  burst(r.left+r.width/2,r.top+26);
+}
+
+/* ================= VIEWS (appear / disappear) ================= */
+function setPill(id){
+  $$("#navPills a").forEach(a=>a.classList.toggle("active",a.dataset.goto===id));
+  $$(".rail button[data-goto]").forEach(b=>b.classList.toggle("active",b.dataset.goto===id));
+}
+function revealView(v){
+  $$(".reveal",v).forEach(el=>el.classList.add("in"));
+}
+function switchView(id){
+  const cur=document.querySelector(".view.active");
+  if(cur&&cur.id===id){window.scrollTo(0,0);return;}
+  setPill(id);
+  const next=document.getElementById(id);
+  if(!next) return;
+  const show=()=>{
+    next.classList.add("active");
+    window.scrollTo(0,0);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>revealView(next)));
+  };
+  if(cur){
+    cur.classList.add("leaving");
+    setTimeout(()=>{cur.classList.remove("active","leaving");show();},170);
+  }else show();
+}
+$$("[data-goto]").forEach(el=>el.addEventListener("click",e=>{
+  e.preventDefault();
+  switchView(el.dataset.goto);
+}));
+
+/* ================= NAV RIGHT ================= */
+$("#themeBtn").addEventListener("click",()=>{
+  document.body.classList.toggle("comet");
+  const comet=document.body.classList.contains("comet");
+  toast(`Theme switched to ${comet?"Comet ✦ Cyan":"Nebula ✦ Purple"}`,"info");
+});
+$("#globeBtn").addEventListener("click",()=>toast("Language: English (US) — more coming soon","info"));
+const statuses=[["Online",""],["Idle","idle"],["Do Not Disturb","dnd"]];
+let stIdx=0;
+$("#statusPill").addEventListener("click",()=>{
+  stIdx=(stIdx+1)%statuses.length;
+  const [label,cls]=statuses[stIdx];
+  const p=$("#statusPill");
+  p.className="status-pill "+cls;
+  p.innerHTML=`<i class="sdot"></i><span>${label}</span>`;
+  toast(`Status set to ${label}`,"info");
+});
+
+/* ================= ORBS / XP ================= */
+function renderOrbs(pop){
+  const val=state.connected?fmt(state.orbs):"••••";
+  $("#orbsValNum").textContent=val;
+  $("#balanceNum").textContent=val+" ✦";
+  if(pop){const v=$("#orbsVal");v.classList.remove("pop");void v.offsetWidth;v.classList.add("pop");}
+  renderLeaderboard(); renderRewards();
+}
+function addOrbs(n,label,emoji="✦"){
+  state.orbs+=n;
+  state.history.unshift({emoji:"✦",label:label+` (+${fmt(n)})`,amount:n,time:Date.now()});
+  renderOrbs(true);
+  renderHistory();
+  toast(`+${fmt(n)} Orbs — ${label}`,"gold");
+  const r=$("#orbsVal").getBoundingClientRect();
+  burst(r.left+r.width/2,r.top+r.height/2);
+}
+function renderProfile(){
+  if(!state.connected){
+    $("#xpText").textContent="•••• / 5,000 XP";
+    $("#lvlNum").textContent="—";
+    $("#xpBar").style.width="0%";
+    return;
+  }
+  $("#xpText").textContent=`${fmt(state.xp)} / ${fmt(state.xpMax)} XP`;
+  $("#lvlNum").textContent=state.level;
+  requestAnimationFrame(()=>{$("#xpBar").style.width=(state.xp/state.xpMax*100)+"%"});
+}
+function addXp(n){
+  state.xp+=n;
+  while(state.xp>=state.xpMax){
+    state.xp-=state.xpMax; state.level++;
+    toast(`LEVEL UP! You reached Level ${state.level} 🎉`,"ok");
+    state.activities.unshift({emoji:"🎉",bg:"rgba(34,197,94,.16)",text:`You reached <b>Level ${state.level}</b>`,time:Date.now()});
+    const r=$("#profileXpAnchor")||$("#lvlNum").getBoundingClientRect();
+    burst(r.left??innerWidth/2,r.top??innerHeight/2);
+  }
+  renderProfile(); renderActivities();
+}
+function countUp(el,to,dur){
+  const t0=performance.now();
+  (function step(t){
+    const p=Math.min(1,(t-t0)/dur);
+    el.textContent=fmt(Math.round(to*(1-Math.pow(1-p,3))));
+    if(p<1) requestAnimationFrame(step);
+  })(t0);
+}
+
+/* ================= SPARKLINE ================= */
+let spkPath=null;
+(function(){
+  const svg=$("#spark");
+  const data=[14,22,18,30,26,42,36,55,48,66,60,80];
+  const pts=data.map((v,i)=>[(i/(data.length-1))*300,42-(v/100)*36]);
+  const line=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+  const area=line+` L300,46 L0,46 Z`;
+  svg.innerHTML=`
+    <defs>
+      <linearGradient id="spk" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#a855f7" stop-opacity=".45"/>
+        <stop offset="1" stop-color="#a855f7" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="spkLine" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/>
+      </linearGradient>
+    </defs>
+    <path d="${area}" fill="url(#spk)"/>
+    <path id="spkPath" d="${line}" fill="none" stroke="url(#spkLine)" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="3.5" fill="#22d3ee">
+      <animate attributeName="opacity" values="1;.25;1" dur="1.6s" repeatCount="indefinite"/>
+    </circle>`;
+  const path=$("#spkPath",svg);
+  const len=path.getTotalLength();
+  path.style.strokeDasharray=len;
+  path.style.strokeDashoffset=len;
+  path.style.transition="stroke-dashoffset 1.6s ease .4s";
+  spkPath=path;
+})();
+
+/* ================= QUESTS ================= */
+function qBtn(q){
+  if(q.claimed) return `<button class="btn-q done mono" disabled>Claimed ✓</button>`;
+  return `<button class="btn-q mono" data-q="${q.id}">Claim Quest</button>`;
+}
+function qRow(q,board){
+  const c=q.claimed;
+  const title=c?q.title:q.hidden;
+  const desc=c?q.desc:"Claim to reveal the secret reward";
+  const pts=c?`+${fmt(q.pts)} ✦`:"🔒 ••••";
+  if(board){
+    return `<div class="qrow card">
+      <div class="q-top">
+        <div class="q-emoji${c?"":" locked"}">${c?q.emoji:"❓"}</div>
+        <div class="q-info"><div class="q-title">${title}</div><div class="q-desc">${desc}</div></div>
+        <div class="q-meta"><span class="q-pts">${pts}</span>${qBtn(q)}</div>
+      </div>
+    </div>`;
+  }
+  return `<div class="qrow">
+    <div class="q-emoji${c?"":" locked"}">${c?q.emoji:"❓"}</div>
+    <div class="q-info"><div class="q-title">${title}</div><div class="q-desc">${desc}</div></div>
+    <div class="q-meta">
+      <span class="q-pts">${pts}</span>
+      ${qBtn(q)}
+    </div>
+  </div>`;
+}
+function renderHeroQuests(){
+  const list=[...state.quests.filter(q=>!q.claimed),...state.quests.filter(q=>q.claimed)].slice(0,3);
+  $("#heroQuests").innerHTML=list.map(q=>qRow(q,false)).join("");
+}
+let curCat="all";
+function renderBoard(){
+  const list=state.quests.filter(q=>curCat==="all"||q.cat===curCat);
+  $("#questBoard").innerHTML=list.map(q=>qRow(q,true)).join("");
+  $("#claimCount").textContent=`${state.quests.filter(q=>q.claimed).length}/${state.quests.length} claimed`;
+}
+renderHeroQuests(); renderBoard();
+$("#questTabs").addEventListener("click",e=>{
+  const t=e.target.closest(".tab"); if(!t) return;
+  $$("#questTabs .tab").forEach(x=>x.classList.remove("active"));
+  t.classList.add("active");
+  curCat=t.dataset.cat;
+  renderBoard();
+});
+document.addEventListener("click",e=>{
+  const btn=e.target.closest(".btn-q[data-q]"); if(!btn) return;
+  const q=state.quests.find(x=>x.id===btn.dataset.q); if(!q) return;
+  if(!state.connected){gate();return;}
+  if(q.claimed) return;
+  q.claimed=true;
+  addOrbs(q.pts,`Hidden quest: ${q.title}`);
+  addXp(q.xp);
+  state.activities.unshift({emoji:q.emoji,bg:"rgba(34,197,94,.16)",text:`You revealed a hidden quest: <b>${q.title}</b>`,time:Date.now()});
+  renderActivities();
+  renderHeroQuests(); renderBoard();
+});
+
+/* ================= ACTIVITIES ================= */
+function timeAgo(t){
+  const s=Math.max(1,Math.round((Date.now()-t)/1000));
+  if(s<60) return "just now";
+  const m=Math.round(s/60); if(m<60) return m+"m ago";
+  const h=Math.round(m/60); if(h<24) return h+"h ago";
+  return Math.round(h/24)+"d ago";
+}
+function renderActivities(){
+  if(!state.connected){
+    $("#activities").innerHTML=`<div class="lock-panel"><span class="lp-ic">🔒</span><b>Locked</b><span>Connect your Discord token to view your recent activities</span></div>`;
+    return;
+  }
+  $("#activities").innerHTML=state.activities.slice(0,5).map(a=>`
+    <div class="act-row">
+      <div class="act-ic" style="background:${a.bg}">${a.emoji}</div>
+      <div><div class="act-txt">${a.text}</div><div class="act-time mono">${timeAgo(a.time)}</div></div>
+    </div>`).join("");
+}
+renderActivities();
+setInterval(renderActivities,30000);
+
+/* ================= STREAK ================= */
+$("#claimStreak").addEventListener("click",()=>{
+  if(!state.connected){gate();return;}
+  if(state.streakClaimed){toast("Streak already claimed today — come back tomorrow!","warn");return;}
+  state.streakClaimed=true;
+  state.streak=4;
+  $("#streakNum").innerHTML=`${state.streak} <small>Days</small>`;
+  const dots=$("#streakDots");
+  dots.children[3].classList.add("on");
+  const chest=$("#streakChest");
+  chest.textContent="✨"; chest.classList.add("open");
+  addOrbs(150,"Daily streak day 4");
+  state.activities.unshift({emoji:"🔥",bg:"rgba(245,158,11,.18)",text:'Daily streak: <b>Day 4</b> claimed',time:Date.now()});
+  renderActivities();
+  const btn=$("#claimStreak");
+  btn.textContent="Claimed ✓"; btn.disabled=true;
+});
+
+/* ================= REWARDS ================= */
+function renderRewards(){
+  $("#rewardsGrid").innerHTML=REWARDS.map(r=>{
+    const done=state.redeemed.has(r.id);
+    const afford=state.orbs>=r.cost;
+    return `<div class="reward-card card ${!done&&!afford?"noafford":""}" id="rw-${r.id}">
+      <div class="rw-emoji">${r.emoji}</div>
+      <h3>${r.name}</h3>
+      <p class="rw-desc">${r.desc}</p>
+      <div class="rw-foot">
+        <span class="rw-cost">${fmt(r.cost)} ✦</span>
+        ${done?`<button class="btn-redeem redeemed mono" disabled>Redeemed ✓</button>`
+              :`<button class="btn-redeem mono" data-rw="${r.id}" ${afford?"":"disabled"}>Redeem</button>`}
+      </div>
+    </div>`;
+  }).join("");
+}
+renderRewards();
+$("#rewardsGrid").addEventListener("click",e=>{
+  const btn=e.target.closest(".btn-redeem[data-rw]"); if(!btn) return;
+  const r=REWARDS.find(x=>x.id===btn.dataset.rw); if(!r) return;
+  if(!state.connected){gate();return;}
+  if(state.orbs<r.cost){toast(`Not enough Orbs — you need ${fmt(r.cost-state.orbs)} more ✦`,"warn");return;}
+  state.orbs-=r.cost;
+  state.redeemed.add(r.id);
+  state.history.unshift({emoji:r.emoji,label:`Redeemed: ${r.name}`,amount:-r.cost,time:Date.now()});
+  renderOrbs(); renderRewards(); renderHistory();
+  state.activities.unshift({emoji:r.emoji,bg:"rgba(124,58,237,.18)",text:`You redeemed <b>${r.name}</b>`,time:Date.now()});
+  renderActivities();
+  toast(`Redeemed ${r.name}! Check your email (demo) 🎁`,"ok");
+  const card=$("#rw-"+r.id);
+  burst(card.getBoundingClientRect().left+80,card.getBoundingClientRect().top+40);
+});
+$$("#topTiles .reward-tile").forEach(t=>{
+  if(!t.dataset.goto) t.addEventListener("click",()=>document.getElementById("rewards").scrollIntoView({behavior:"smooth"}));
+});
+
+/* ================= LEADERBOARD ================= */
+function renderLeaderboard(){
+  const rows=[...LB.map(u=>({...u,me:false})),{name:"Kakaanj",lvl:state.level,orbs:state.orbs,me:true}]
+    .sort((a,b)=>b.orbs-a.orbs);
+  $("#lbList").innerHTML=rows.map((u,i)=>{
+    const rank=i+1;
+    const medal=rank===1?"🥇":rank===2?"🥈":rank===3?"🥉":rank;
+    return `<div class="lb-row ${u.me?"you":""}">
+      <div class="lb-rank r${rank}">${medal}</div>
+      <div class="avatar" style="${u.me?"":"background:conic-gradient(from 40deg,#5b21b6,#0e7490,#9d174d,#5b21b6)"}">${u.name[0]}</div>
+      <div class="lb-name"><b>${u.name}${u.me?'<span class="you-chip">YOU</span>':""}</b><span class="mono">@${u.name.toLowerCase()}#00${rank+10}</span></div>
+      <div class="lb-mid${u.me&&!state.connected?" secret":""}"><div class="bar"><i style="width:${Math.min(100,u.orbs/9000*100)}%"></i></div></div>
+      <span class="lb-lvl">Lv ${u.me?(state.connected?state.level:"—"):u.lvl}</span>
+      <span class="lb-orbs">${u.me&&!state.connected?"••••":fmt(u.orbs)+" ✦"}</span>
+    </div>`;
+  }).join("");
+}
+renderLeaderboard();
+
+/* ================= HISTORY MODAL ================= */
+function renderHistory(){
+  if(!state.connected){
+    $("#histList").innerHTML=`<div class="lock-panel"><span class="lp-ic">🔒</span><b>Locked</b><span>Connect your Discord token to view your Orb history</span></div>`;
+    return;
+  }
+  $("#histList").innerHTML=state.history.slice(0,10).map(h=>`
+    <div class="hist-row">
+      <div class="hist-ic">${h.emoji}</div>
+      <div><b>${h.label}</b><span class="mono">${timeAgo(h.time)}</span></div>
+      <span class="hist-amt ${h.amount>=0?"plus":"minus"}">${h.amount>=0?"+":""}${fmt(h.amount)}</span>
+    </div>`).join("");
+}
+renderHistory();
+function openModal(id){$(id).classList.add("open");document.body.classList.add("lock");}
+function closeModal(m){m.classList.remove("open");document.body.classList.remove("lock");}
+$("#histBtn").addEventListener("click",()=>openModal("#histModal"));
+$("#railHistory").addEventListener("click",()=>openModal("#histModal"));
+$("#railSettings").addEventListener("click",()=>openModal("#settingsModal"));
+$$(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeModal(m);}));
+addEventListener("keydown",e=>{if(e.key==="Escape")$$(".modal.open").forEach(closeModal);});
+
+/* ================= SETTINGS ================= */
+function bindSwitch(id,initial,fn){
+  const sw=$(id); let on=initial;
+  sw.addEventListener("click",()=>{
+    on=!on; sw.classList.toggle("on",on);
+    sw.setAttribute("aria-checked",on);
+    fn(on);
+  });
+}
+bindSwitch("#swMotion",false,on=>{
+  document.body.classList.toggle("no-anim",on);
+  toast(on?"Effects paused":"Effects resumed","info");
+});
+bindSwitch("#swConfetti",true,on=>{state.confetti=on;});
+$("#resetBtn").addEventListener("click",()=>{toast("Demo data reset — reloading...","info");setTimeout(()=>location.reload(),700);});
+
+/* ================= FAQ ================= */
+$("#faqList").innerHTML=FAQ.map((f,i)=>`
+  <div class="faq-item ${i===0?"open":""}">
+    <button class="faq-q">${f.q} ${icon("chev","ic ic-sm")}</button>
+    <div class="faq-a"><p>${f.a}</p></div>
+  </div>`).join("");
+$$(".faq-item").forEach(item=>{
+  const a=$(".faq-a",item);
+  if(item.classList.contains("open")) a.style.maxHeight=a.scrollHeight+"px";
+});
+$("#faqList").addEventListener("click",e=>{
+  const q=e.target.closest(".faq-q"); if(!q) return;
+  const item=q.parentElement, a=$(".faq-a",item);
+  const open=item.classList.contains("open");
+  $$(".faq-item.open").forEach(o=>{o.classList.remove("open");$(".faq-a",o).style.maxHeight=0;});
+  if(!open){item.classList.add("open");a.style.maxHeight=a.scrollHeight+"px";}
+});
+
+/* ================= REVEAL (per view) ================= */
+
+/* ================= PARALLAX ================= */
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(!reduce){
+  let tx=0,ty=0,cx=0,cy=0;
+  addEventListener("mousemove",e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5;},{passive:true});
+  (function loop(){
+    cx+=(tx-cx)*.06; cy+=(ty-cy)*.06;
+    $$("[data-parallax]").forEach(el=>{
+      const f=+el.dataset.parallax;
+      el.style.transform=`translate3d(${(cx*f).toFixed(1)}px,${(cy*f).toFixed(1)}px,0)`;
+    });
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* ================= CONNECT CARD ================= */
+$("#tokenEye").addEventListener("click",e=>{
+  const inp=$("#tokenInput");
+  const show=inp.type==="password";
+  inp.type=show?"text":"password";
+  e.target.textContent=show?"Hide":"Show";
+});
+$("#connectBtn").addEventListener("click",()=>{
+  if(state.connected){toast("Already connected as @Kakaanj#0001","info");return;}
+  const inp=$("#tokenInput"), btn=$("#connectBtn");
+  if(!inp.value.trim()){
+    $("#accessCard").classList.remove("shake");void $("#accessCard").offsetWidth;
+    $("#accessCard").classList.add("shake");
+    toast("Please enter your Discord token first","warn");
+    inp.focus(); return;
+  }
+  btn.disabled=true;
+  btn.innerHTML=`<span style="display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite"></span><span>Connecting…</span>`;
+  setTimeout(()=>{
+    btn.classList.add("done");
+    btn.innerHTML=`${icon("check","ic ic-sm")}<span>Connected ✓</span>`;
+    inp.disabled=true;
+    state.activities.unshift({emoji:"🔗",bg:"rgba(34,211,238,.16)",text:'Connected as <b>@Kakaanj#0001</b>',time:Date.now()});
+    unlock();
+  },1000);
+});
+const spinKF=document.createElement("style");
+spinKF.textContent="@keyframes spin{to{transform:rotate(360deg)}}";
+document.head.appendChild(spinKF);
+
+/* ================= PHONE TILT ================= */
+const phone=$("#phone");
+if(phone){
+  phone.addEventListener("mousemove",e=>{
+    const r=phone.getBoundingClientRect();
+    const rx=((e.clientY-r.top)/r.height-.5)*-10;
+    const ry=((e.clientX-r.left)/r.width-.5)*12;
+    phone.style.transform=`perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+  });
+  phone.addEventListener("mouseleave",()=>{phone.style.transform="";});
+}
+
+/* ================= INIT ================= */
+renderProfile();
+renderOrbs();
+requestAnimationFrame(()=>requestAnimationFrame(()=>revealView(document.querySelector(".view.active"))));
+setTimeout(()=>toast("🔒 Paste your Discord token to unlock your stats","info"),1400);
+})();
+</script>
 </body>
 </html>
