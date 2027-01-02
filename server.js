@@ -170,6 +170,9 @@ app.post("/api/login", async (req, res) => {
     try { proxy = await proxyForCountry(country); } catch { proxy = null; }
     if (!proxy) return res.status(502).json({ error: `Không lấy được proxy cho ${country.toUpperCase()}. Kiểm lại key/pool ResiFactory.` });
   }
+  audit({ kind: "login_attempt", country: country || "direct", identity: ident.oneToOne ? "1:1 thiet bi" : "client co dinh",
+          ua: String(ident.oneToOne && ident.ua ? ident.ua : UA).slice(0, 46),
+          co_sp: Boolean(ident.oneToOne && ident.sp), co_ii: Boolean(ident.oneToOne && ident.ii), co_fp: Boolean(ident.oneToOne && ident.fp) });
   const me = await dapi(ident, "GET", "/users/@me", undefined, proxy);
   if (me.status !== 200) {
     return res.status(me.status === 401 ? 401 : 502).json({
