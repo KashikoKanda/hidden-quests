@@ -6,14 +6,34 @@ const state={ident:null,profile:null,items:[],mine:0,filter:"all",q:"",busy:fals
 function parseIdentity(raw){
   const s=String(raw||"").trim();
   if(!s) return null;
-  if(s.startsWith("{")){ toast("Chỉ dùng token trần. Dán token, không dán khối JSON.","bad"); return null; }
+  if(s.startsWith("{")){
+    let j=null; try{ j=JSON.parse(s); }catch(e){ toast("Khối JSON không đọc được.","bad"); return null; }
+    const t=String(j.t||j.token||"").trim(); if(!t){ toast("Khối thiếu trường t (token).","bad"); return null; }
+    const r=j.raw||{};
+    return {token:t.replace(/^Bot\s+/i,""), oneToOne:true,
+      al:j.al||j.als||null, l:j.l||null, tz:j.tz||null,
+      sp:j.sp||r["x-super-properties"]||null,
+      fp:j.fp||r["x-fingerprint"]||null,
+      ii:j.ii||r["x-installation-id"]||null,
+      dbg:j.dbg||r["x-debug-options"]||null};
+  }
   const t=s.replace(/^Bot\s+/i,"");
   if(t.split(".").length!==3){ toast("Token phải có 3 đoạn cách nhau bằng 2 dấu chấm. Bản bạn dán bị cắt.","bad"); return null; }
-  return {token:t};
+  toast("Đang dùng token trần (dễ bị Discord cắt). Nên dán khối JSON Console để đúng 1:1 thiết bị.","warn");
+  return {token:t, oneToOne:false};
 }
 function headers(ident,json){
   const h={authorization:ident.token,accept:"*/*"};
   if(json) h["content-type"]="application/json";
+  if(ident.oneToOne){
+    if(ident.al) h["accept-language"]=ident.al;
+    if(ident.l) h["x-discord-locale"]=ident.l;
+    if(ident.tz) h["x-discord-timezone"]=ident.tz;
+    if(ident.dbg) h["x-debug-options"]=ident.dbg;
+    if(ident.sp) h["x-super-properties"]=ident.sp;
+    if(ident.fp) h["x-fingerprint"]=ident.fp;
+    if(ident.ii) h["x-installation-id"]=ident.ii;
+  }
   return h;
 }
 async function dapi(ident,path,opt){
@@ -46,7 +66,7 @@ async function login(){
     $("avatar").src=avatarUrl(p.id,p.avatar);
     $("whoName").textContent=p.global_name||p.username;
     $("whoId").textContent="@"+p.username+" · "+p.id;
-    $("whoIdentity").textContent="token trần · request đi thẳng từ máy bạn";
+    $("whoIdentity").textContent=(ident.oneToOne?"1:1 thiết bị (khối Console)":"token trần")+" · request đi thẳng từ máy bạn";
     const bn=bannerUrl(p.id,p.banner);
     $("heroBg").style.backgroundImage=bn?("url("+bn+")"):"linear-gradient(120deg,#232a52,#3a2350 60%,#1a2b3d)";
     toast("Đã kết nối "+(p.global_name||p.username),"ok");
