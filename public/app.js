@@ -4,29 +4,16 @@ const esc=(s)=>String(s==null?"":s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&
 const state={ident:null,profile:null,items:[],mine:0,filter:"all",q:"",busy:false,done:{}};
 
 function parseIdentity(raw){
-  const s=String(raw||"").trim(); if(!s) return null;
-  if(s.startsWith("{")){
-    let j; try{ j=JSON.parse(s); }catch(e){ return null; }
-    const t=String(j.t||j.token||"").trim(); if(!t) return null;
-    const r=j.raw||{};
-    return {token:t.replace(/^Bot\s+/i,""),al:j.al||j.als||null,l:j.l||null,tz:j.tz||null,
-      sp:j.sp||r["x-super-properties"]||null,fp:j.fp||r["x-fingerprint"]||null,
-      ii:j.ii||r["x-installation-id"]||null,dbg:j.dbg||r["x-debug-options"]||null,oneToOne:true};
-  }
-  return {token:s.replace(/^Bot\s+/i,""),oneToOne:false};
+  const s=String(raw||"").trim();
+  if(!s) return null;
+  if(s.startsWith("{")){ toast("Chỉ dùng token trần. Dán token, không dán khối JSON.","bad"); return null; }
+  const t=s.replace(/^Bot\s+/i,"");
+  if(t.split(".").length!==3){ toast("Token phải có 3 đoạn cách nhau bằng 2 dấu chấm. Bản bạn dán bị cắt.","bad"); return null; }
+  return {token:t};
 }
 function headers(ident,json){
   const h={authorization:ident.token,accept:"*/*"};
   if(json) h["content-type"]="application/json";
-  if(ident.oneToOne){
-    if(ident.al) h["accept-language"]=ident.al;
-    if(ident.sp) h["x-super-properties"]=ident.sp;
-    if(ident.fp) h["x-fingerprint"]=ident.fp;
-    if(ident.ii) h["x-installation-id"]=ident.ii;
-    if(ident.l) h["x-discord-locale"]=ident.l;
-    if(ident.tz) h["x-discord-timezone"]=ident.tz;
-    if(ident.dbg) h["x-debug-options"]=ident.dbg;
-  }
   return h;
 }
 async function dapi(ident,path,opt){
@@ -48,7 +35,7 @@ const bannerUrl=(id,h)=>h?("https://cdn.discordapp.com/banners/"+id+"/"+h+"."+(S
 async function login(){
   const raw=$("tok").value.trim();
   const ident=parseIdentity(raw);
-  if(!ident){ toast("Dán khối JSON Console hoặc token Discord vào.","bad"); return; }
+  if(!ident) return;
   const b=$("btnLogin"); b.disabled=true; b.textContent="Đang kiểm tra…";
   try{
     const me=await dapi(ident,"/users/@me");
@@ -59,7 +46,7 @@ async function login(){
     $("avatar").src=avatarUrl(p.id,p.avatar);
     $("whoName").textContent=p.global_name||p.username;
     $("whoId").textContent="@"+p.username+" · "+p.id;
-    $("whoIdentity").textContent=ident.oneToOne?"1:1 thiết bị · request đi thẳng từ máy bạn":"token trần · request đi thẳng từ máy bạn";
+    $("whoIdentity").textContent="token trần · request đi thẳng từ máy bạn";
     const bn=bannerUrl(p.id,p.banner);
     $("heroBg").style.backgroundImage=bn?("url("+bn+")"):"linear-gradient(120deg,#232a52,#3a2350 60%,#1a2b3d)";
     toast("Đã kết nối "+(p.global_name||p.username),"ok");
@@ -183,7 +170,11 @@ async function enrollList(items){
     state.done[it.id]="wait"; render();
     try{
       const r=await enrollOne(it);
-      if(r.status===200||r.status===204){ state.done[it.id]="ok"; ok++; }
+      if(r.status===200||r.status===204){
+        state.done[it.id]="ok"; ok++;
+        state.items=state.items.filter(function(x){ return x.id!==it.id; });
+        delete state.done[it.id];
+      }
       else{
         state.done[it.id]="err";
         toast(it.name+": "+((r.data&&(r.data.message||r.data.error))||r.status),"bad");

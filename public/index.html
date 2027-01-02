@@ -110,17 +110,15 @@
   <div id="loginView">
     <div class="card login fade">
       <div class="brand"><div class="logo">Q</div><div><h1>Quest Ẩn</h1><div class="sub">Chỉ nhận quest ẩn, mọi request đi thẳng từ máy bạn</div></div></div>
-      <div class="field"><input id="tok" type="password" placeholder="Dán khối JSON Console (1:1 thiết bị) hoặc token Discord"/></div>
+      <div class="field"><input id="tok" type="password" placeholder="Dán token Discord (3 đoạn, khoảng 70 ký tự)"/></div>
       <button class="btn full" id="btnLogin">Đăng nhập</button>
       <details class="guide">
-        <summary>Cách lấy khối JSON (3 bước)</summary>
+        <summary>Cách lấy token (2 bước)</summary>
         <ol>
-          <li>Mở <b>discord.com</b> trên chính máy đang dùng Discord, đăng nhập sẵn.</li>
-          <li>Bấm <b>F12</b> → tab <b>Console</b> → dán lệnh bên dưới rồi Enter.</li>
-          <li>Chờ khung nổi hiện ra, bấm <b>Sao chép</b> trong khung đó, rồi dán vào ô trên.</li>
+          <li>Mở <b>discord.com</b> trên máy bạn và đăng nhập, rồi bấm <b>F12</b>.</li>
+          <li>Vào tab <b>Application</b> (Chrome) hoặc <b>Storage</b> (Firefox) → <b>Local Storage</b> → <b>https://discord.com</b> → dòng <b>token</b> → copy giá trị, bỏ hai dấu ngoặc kép ở hai đầu.</li>
         </ol>
-        <button class="btn ghost sm" id="btnSnip" style="margin-top:10px">Sao chép lệnh Console</button>
-        <div class="hint" style="margin-top:8px">Lệnh chỉ đọc đúng header Discord đang gửi, không tự tạo fingerprint. Nếu khung báo thiếu trường, bấm sang một kênh khác rồi chạy lại.</div>
+        <div class="hint" style="margin-top:8px">Cách nhanh: ở tab Console gõ <b>copy(JSON.parse(localStorage.token))</b> rồi Enter. Token chỉ có 3 đoạn cách nhau bằng 2 dấu chấm, khoảng 70 ký tự. Copy xong thì đóng tab Discord để token không sống ở hai nơi.</div>
       </details>
       <div class="hint">Đăng nhập và đọc dữ liệu đi thẳng từ máy bạn. Quest khoá vùng thì bước nhận đi qua proxy đúng quốc gia của quest (trình duyệt không tự đổi proxy được nên phần này qua server). Dán khối JSON Console để dùng đúng 1:1 thiết bị, hoặc token trần nếu chấp nhận định danh mặc định.</div>
     </div>
