@@ -3,24 +3,30 @@ const $=(id)=>document.getElementById(id);
 const esc=(s)=>String(s==null?"":s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const state={ident:null,profile:null,items:[],mine:0,filter:"all",q:"",busy:false,done:{}};
 
+function guideOpen(msg){
+  const d=document.querySelector("details.guide"); if(d) d.open=true;
+  if(d) d.scrollIntoView({behavior:"smooth",block:"center"});
+  toast(msg||"LÀM THEO HƯỚNG DẪN: bấm mục Cách lấy khối JSON ngay trên ô dán.","bad");
+}
 function parseIdentity(raw){
   const s=String(raw||"").trim();
-  if(!s) return null;
-  if(s.startsWith("{")){
-    let j=null; try{ j=JSON.parse(s); }catch(e){ toast("Khối JSON không đọc được.","bad"); return null; }
-    const t=String(j.t||j.token||"").trim(); if(!t){ toast("Khối thiếu trường t (token).","bad"); return null; }
-    const r=j.raw||{};
-    return {token:t.replace(/^Bot\s+/i,""), oneToOne:true,
-      al:j.al||j.als||null, l:j.l||null, tz:j.tz||null,
-      sp:j.sp||r["x-super-properties"]||null,
-      fp:j.fp||r["x-fingerprint"]||null,
-      ii:j.ii||r["x-installation-id"]||null,
-      dbg:j.dbg||r["x-debug-options"]||null};
+  if(!s){ guideOpen(); return null; }
+  if(!s.startsWith("{")){
+    guideOpen("Chỉ nhận khối JSON Console, không nhận token trần. LÀM THEO HƯỚNG DẪN.");
+    return null;
   }
-  const t=s.replace(/^Bot\s+/i,"");
-  if(t.split(".").length!==3){ toast("Token phải có 3 đoạn cách nhau bằng 2 dấu chấm. Bản bạn dán bị cắt.","bad"); return null; }
-  toast("Đang dùng token trần (dễ bị Discord cắt). Nên dán khối JSON Console để đúng 1:1 thiết bị.","warn");
-  return {token:t, oneToOne:false};
+  let j=null;
+  try{ j=JSON.parse(s); }
+  catch(e){ guideOpen("Khối JSON bị cắt khi sao chép. LÀM THEO HƯỚNG DẪN rồi bấm Sao chép lại."); return null; }
+  const t=String(j.t||j.token||"").trim();
+  if(!t){ guideOpen("Khối thiếu token. LÀM THEO HƯỚNG DẪN và chạy lại lệnh Console."); return null; }
+  const r=j.raw||{};
+  const sp=j.sp||r["x-super-properties"]||null;
+  const ii=j.ii||r["x-installation-id"]||null;
+  if(!sp||!ii){ guideOpen("Khối thiếu x-super-properties hoặc x-installation-id. LÀM THEO HƯỚNG DẪN: bấm sang một kênh khác trong Discord rồi chạy lại lệnh."); return null; }
+  return {token:t.replace(/^Bot\s+/i,""), oneToOne:true,
+    al:j.al||j.als||null, l:j.l||null, tz:j.tz||null,
+    sp:sp, ii:ii, dbg:j.dbg||r["x-debug-options"]||null};
 }
 function headers(ident,json){
   const h={authorization:ident.token,accept:"*/*"};
@@ -31,7 +37,6 @@ function headers(ident,json){
     if(ident.tz) h["x-discord-timezone"]=ident.tz;
     if(ident.dbg) h["x-debug-options"]=ident.dbg;
     if(ident.sp) h["x-super-properties"]=ident.sp;
-    if(ident.fp) h["x-fingerprint"]=ident.fp;
     if(ident.ii) h["x-installation-id"]=ident.ii;
   }
   return h;
