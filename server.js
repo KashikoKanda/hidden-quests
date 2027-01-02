@@ -63,6 +63,9 @@ app.post("/api/enroll", async (req, res) => {
   if (!token || !questId) return res.status(400).json({ error: "Thiếu token hoặc questId." });
   if (!ProxyAgent) return res.status(500).json({ error: "Server thiếu undici ProxyAgent." });
 
+  // KHONG BAO GIO fallback goi thang tu IP Render: khong co proxy thi tra loi va dung.
+  if (!country) return res.status(400).json({ error: "Quest không khoá vùng thì nhận trực tiếp từ trình duyệt, không gửi qua server.", via_proxy: false });
+
   let px = null;
   if (country) {
     try { px = await proxyForCountry(country); } catch (e) { px = null; }
