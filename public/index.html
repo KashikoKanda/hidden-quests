@@ -97,6 +97,10 @@
   .bar{height:3px;background:#151926;border-radius:99px;overflow:hidden;margin:0 0 14px}
   .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri),var(--pri2));transition:width .35s}
 
+  .guide{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:#0d1018;padding:12px 14px}
+  .guide summary{cursor:pointer;font-size:12.5px;font-weight:650;color:#cfd4e6}
+  .guide ol{margin:10px 0 0;padding-left:18px;color:var(--mut);font-size:12px;line-height:1.75}
+  .guide ol b{color:var(--txt)}
 </style>
 </head>
 <body>
@@ -108,6 +112,16 @@
       <div class="brand"><div class="logo">Q</div><div><h1>Quest Ẩn</h1><div class="sub">Chỉ nhận quest ẩn, mọi request đi thẳng từ máy bạn</div></div></div>
       <div class="field"><input id="tok" type="password" placeholder="Dán khối JSON Console (1:1 thiết bị) hoặc token Discord"/></div>
       <button class="btn full" id="btnLogin">Đăng nhập</button>
+      <details class="guide">
+        <summary>Cách lấy khối JSON (3 bước)</summary>
+        <ol>
+          <li>Mở <b>discord.com</b> trên chính máy đang dùng Discord, đăng nhập sẵn.</li>
+          <li>Bấm <b>F12</b> → tab <b>Console</b> → dán lệnh bên dưới rồi Enter.</li>
+          <li>Chờ khung nổi hiện ra, bấm <b>Sao chép</b> trong khung đó, rồi dán vào ô trên.</li>
+        </ol>
+        <button class="btn ghost sm" id="btnSnip" style="margin-top:10px">Sao chép lệnh Console</button>
+        <div class="hint" style="margin-top:8px">Lệnh chỉ đọc đúng header Discord đang gửi, không tự tạo fingerprint. Nếu khung báo thiếu trường, bấm sang một kênh khác rồi chạy lại.</div>
+      </details>
       <div class="hint">Không qua server, không proxy: trình duyệt của bạn gọi thẳng Discord nên IP và thiết bị luôn khớp phiên đang sống. Dán khối JSON Console để dùng đúng 1:1 thiết bị, hoặc token trần nếu chấp nhận định danh mặc định.</div>
     </div>
   </div>

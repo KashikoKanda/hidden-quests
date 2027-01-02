@@ -198,3 +198,12 @@ $("list").addEventListener("click",async function(e){
   const it=state.items.filter(function(x){ return x.id===b.dataset.go; })[0];
   if(it) await enrollList([it]);
 });
+
+$("btnSnip").onclick=async function(){
+  try{
+    const r=await fetch("/snippet.txt",{cache:"no-store"});
+    const txt=await r.text();
+    await navigator.clipboard.writeText(txt);
+    toast("Đã sao chép lệnh Console. Dán vào tab Console của Discord.","ok");
+  }catch(e){ toast("Trình duyệt chặn clipboard, mở /snippet.txt để copy tay.","bad"); }
+};
