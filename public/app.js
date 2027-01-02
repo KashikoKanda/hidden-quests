@@ -153,7 +153,24 @@ function card(it,i){
     '<div class="gifts">'+gifts+"</div>"+
   "</div>";
 }
+// Quest khoá vùng: trình duyệt không tự đổi proxy được, nên đẩy qua server
+// để enroll bằng proxy đúng quốc gia. Quest global thì gọi thẳng từ máy bạn.
 async function enrollOne(it){
+  if(it.country){
+    const id=state.ident;
+    const r=await fetch("/api/enroll",{
+      method:"POST",
+      headers:{"content-type":"application/json"},
+      body:JSON.stringify({
+        token:id.token, questId:it.id, country:it.country, mobile:!!it.mobile,
+        ua:id.ua||null, al:id.al||null, l:id.l||null, tz:id.tz||null, dbg:id.dbg||null,
+        sp:id.sp||null, fp:id.fp||null, ii:id.ii||null,
+        traffic_raw:it.traffic_raw, traffic_sealed:it.traffic_sealed
+      })
+    });
+    let data=null; try{ data=await r.json(); }catch(e){}
+    return {status:r.status, ok:r.ok, data:data};
+  }
   const body={location:it.mobile?12:11,is_targeted:false,metadata_sealed:null,
     traffic_metadata_raw:it.traffic_raw,traffic_metadata_sealed:it.traffic_sealed};
   return dapi(state.ident,"/quests/"+encodeURIComponent(it.id)+"/enroll",{method:"POST",body:body});
@@ -169,7 +186,7 @@ async function enrollList(items){
       if(r.status===200||r.status===204){ state.done[it.id]="ok"; ok++; }
       else{
         state.done[it.id]="err";
-        toast(it.name+": "+((r.data&&r.data.message)||r.status),"bad");
+        toast(it.name+": "+((r.data&&(r.data.message||r.data.error))||r.status),"bad");
         if(r.status===401){ toast("Token bị từ chối, dừng lại.","bad"); break; }
       }
     }catch(e){ state.done[it.id]="err"; toast(it.name+": "+e.message,"bad"); }
