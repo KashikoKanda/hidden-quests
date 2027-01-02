@@ -1,172 +1,83 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#08051d">
-<title>Hidden Quest — Cosmic Portal</title>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Quest ẩn</title>
 <style>
-:root{--bg:#07051a;--panel:rgba(19,14,55,.78);--line:rgba(151,112,255,.28);--purple:#9855ff;--cyan:#48d9ff;--text:#f7f3ff;--muted:#aaa2ca;--pink:#e879ff;--ok:#3dd68c;--bad:#f6606f;--warn:#f5c451}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(ellipse at 50% 28%,#26105b 0,transparent 35%),radial-gradient(ellipse at 90% 5%,#17145a 0,transparent 32%),var(--bg);min-height:100vh;overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(#bda8ff 1px,transparent 1px);background-size:62px 62px;mask-image:linear-gradient(to bottom,#000,transparent 85%)}
-button,input{font:inherit}button{cursor:pointer;color:inherit}
-.shell{max-width:1500px;margin:auto;padding:18px 26px 40px;position:relative}
-.top{height:66px;display:flex;align-items:center;gap:28px;border-bottom:1px solid rgba(165,130,255,.13);margin-bottom:26px}
-.brand{display:flex;align-items:center;gap:11px;font-weight:850;font-size:19px;letter-spacing:.2px;white-space:nowrap}
-.brand-orb{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,#fff,#a88aff 20%,#5421c5 55%,#0c174d 76%);box-shadow:0 0 24px #874aff;font-size:20px}
-.brand .muted{font-size:10px;letter-spacing:2px}
-.nav{display:flex;gap:8px;align-items:center}
-.nav button{border:0;background:none;color:#c8c0e5;padding:10px 15px;border-radius:13px;font-weight:650}
-.nav button.active,.nav button:hover{background:linear-gradient(120deg,#873aff,#4d35c7);color:#fff;box-shadow:0 5px 22px #6f37ed55}
-.top-right{margin-left:auto;display:flex;align-items:center;gap:12px}
-.status{font-size:12px;color:#80f4c4;border:1px solid #2c9f7966;padding:7px 11px;border-radius:30px;background:#12382d55;white-space:nowrap}
-.status.off{color:#ffb3bd;border-color:#9f2c4466;background:#38121a55}
-.ghost{border:1px solid var(--line);background:#17113b;padding:9px 13px;border-radius:12px}
-.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);gap:22px;align-items:start}
-.hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:28px;background:linear-gradient(135deg,#110b35dd,#090820cc);padding:30px;box-shadow:0 20px 70px #0005}
-.hero:after{content:"";position:absolute;width:430px;height:430px;border-radius:50%;right:-95px;top:55px;background:radial-gradient(circle,#9a5cff35,transparent 65%);filter:blur(5px)}
-.eyebrow{color:#c9aaff;text-transform:uppercase;letter-spacing:2.5px;font-size:11px;font-weight:800}
-.hero h1{font-size:clamp(30px,4.4vw,54px);line-height:1.03;margin:14px 0 12px;letter-spacing:-1.5px;max-width:560px}
-.gradient{background:linear-gradient(90deg,#fff,#b68aff 48%,#5ce5ff);color:transparent;background-clip:text}
-.lead{color:#c8c1e3;max-width:430px;font-size:15px;margin:0}
-.orb-stage{height:230px;display:grid;place-items:center;position:relative;z-index:1;margin:6px 0 0}
-.orb{width:170px;height:170px;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 32% 25%,#fff 0,#d7c7ff 5%,#a36aff 17%,#4c1bb5 45%,#10114b 72%);box-shadow:inset -20px -25px 40px #08072b,inset 10px 8px 25px #fff8,0 0 45px #8e4dff,0 0 100px #6437ff88;animation:float 5s ease-in-out infinite}
-.orb:before,.orb:after{content:"";position:absolute;border:3px solid transparent;border-top-color:#b4f5ff;border-bottom-color:#9a55ff;border-radius:50%;width:255px;height:88px;transform:rotate(-19deg);filter:drop-shadow(0 0 8px #9b6cff);animation:spin 12s linear infinite}
-.orb:after{width:295px;height:115px;transform:rotate(35deg);border-top-color:#a65bff;border-bottom-color:#4ce8ff;animation-direction:reverse;animation-duration:17s}
-.orb b{position:relative;z-index:1;font-size:44px;letter-spacing:-2px;text-shadow:0 4px 20px #38118b}
-.orb span{position:relative;z-index:1;font-size:10px;letter-spacing:2px;color:#e6d9ff;display:block;text-align:center}
-@keyframes float{50%{transform:translateY(-12px)}}@keyframes spin{to{rotate:360deg}}
-.features{display:flex;gap:10px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:#21154b99;padding:8px 11px;border-radius:12px;color:#e7dcff;font-size:12px;font-weight:700;white-space:nowrap}
-.chip.ok{border-color:#2c9f7966;background:#12382d55;color:#9ff5cf}
-.panel{border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(18px);border-radius:22px;padding:18px;box-shadow:0 15px 50px #0004}
-.right{display:grid;gap:14px;align-content:start}
-.profile{display:flex;align-items:center;gap:13px}
-.avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#a66cff,#2724a0);border:2px solid #b58aff;display:grid;place-items:center;font-size:20px}
-.muted{color:var(--muted);font-size:12px}
-.who b{font-size:15px}.who div{font-size:11px;color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.stat{border:1px solid #8c6bdf25;background:#100d30;border-radius:13px;padding:9px 10px}
-.stat span{display:block;font-size:10px;color:var(--muted);letter-spacing:.4px}
-.stat b{font-size:17px}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px}
-.section-head h2{font-size:16px;margin:0}
-.link{border:0;background:none;color:#caa6ff;font-size:12px;font-weight:700}
-.field{display:flex;gap:8px;margin-top:12px}
-.field input{width:100%;min-width:0;background:#080720;border:1px solid #7654bd;border-radius:12px;padding:12px;color:#fff;outline:none;font-size:13px}
-.field input:focus{border-color:#c69aff;box-shadow:0 0 0 3px #9855ff22}
-.primary{width:100%;margin-top:10px;border:0;border-radius:12px;padding:13px;background:linear-gradient(100deg,#913dff,#4a43dc);font-weight:850;box-shadow:0 8px 24px #7339ef55;color:#fff}
-.primary[disabled]{opacity:.6;cursor:not-allowed}
-.notice{font-size:11px;color:#a9a0c8;margin-top:9px;line-height:1.5}
-.guide{margin-top:10px;border:1px solid #8c6bdf33;background:#100d30;border-radius:13px;padding:11px}
-.guide summary{cursor:pointer;font-size:12px;font-weight:800;color:#d9c6ff}
-.guide ol{margin:8px 0 0;padding-left:18px;font-size:11.5px;color:#c6bde3;line-height:1.65}
-.guide b{color:#fff}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.toolbar input{flex:1;min-width:140px;background:#080720;border:1px solid #7654bd55;border-radius:11px;padding:9px 11px;color:#fff;font-size:12px;outline:none}
-.fbtn{border:1px solid #8c6bdf33;background:#17113b;border-radius:11px;padding:8px 11px;font-size:11.5px;font-weight:700;color:#cfc4ec}
-.fbtn.on{background:linear-gradient(120deg,#8d3eff,#4e39d6);border-color:#9b70ff;color:#fff}
-.quest{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid #8c6bdf25;background:#100d30;border-radius:15px;margin-top:9px;animation:fade .3s both}
-@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-.qicon{width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#6e35d8,#202d82);font-size:18px}
-.qbody{min-width:0;flex:1}
-.qbody b{font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qbody p{margin:2px 0 0;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.reward{color:#e69aff;font-weight:800;font-size:11px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
-.cc{font-size:10px;font-weight:800;border:1px solid #48d9ff44;background:#0d2b3a;color:#8ce8ff;border-radius:8px;padding:3px 6px}
-.cc.g{color:#b7aee0;border-color:#8c6bdf33;background:#17113b}
-.start{border:1px solid #9b70ff;background:linear-gradient(120deg,#8d3eff,#4e39d6);border-radius:11px;padding:8px 11px;font-size:11px;font-weight:800;box-shadow:0 4px 18px #7435e955;white-space:nowrap;color:#fff}
-.start[disabled]{opacity:.55;cursor:default;box-shadow:none}
-.start.wait{background:linear-gradient(120deg,#5c3fb0,#3a2a86)}
-.start.err{background:#5a1f2c;border-color:#a03b4f}
-.skel{height:62px;border-radius:15px;border:1px solid #8c6bdf20;background:linear-gradient(100deg,#100d30 30%,#1a1440 50%,#100d30 70%);background-size:200% 100%;animation:sh 1.2s infinite;margin-top:9px}
-@keyframes sh{to{background-position:-200% 0}}
-.bar{height:6px;background:#241a4d;border-radius:9px;overflow:hidden;margin-bottom:12px}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ddcff,#a74cff);transition:width .3s}
-.logs{font:11px/1.5 ui-monospace,monospace;color:#b9b0d8;max-height:190px;overflow:auto;white-space:pre-wrap;word-break:break-word}
-.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#211849;border:1px solid #9166e7;padding:11px 16px;border-radius:12px;transition:.25s;z-index:9;font-size:12.5px;max-width:92vw}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.toast.bad{border-color:#f6606f99;background:#2b1220}
-.toast.ok{border-color:#3dd68c99;background:#0f2a20}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.orb-stage{height:200px}.top{gap:12px}}
-@media(max-width:600px){.shell{padding:10px 12px 28px}.top{height:auto;min-height:56px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:10px}.brand{font-size:15px}.brand-orb{width:32px;height:32px}.nav{order:3;width:100%;gap:2px}.nav button{font-size:12px;padding:8px 10px}.hero{padding:20px 16px;border-radius:20px}.hero h1{font-size:33px}.orb{width:132px;height:132px}.orb:before{width:200px;height:70px}.orb:after{width:230px;height:90px}.panel{padding:14px;border-radius:18px}.reward{display:none}.stats{grid-template-columns:repeat(3,1fr)}}
+body{font:14px/1.6 -apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:#111;background:#fff;margin:0;padding:18px;max-width:820px}
+h1{font-size:16px;margin:0 0 4px}
+p.sub{color:#555;margin:0 0 16px}
+hr{border:0;border-top:1px solid #ddd;margin:16px 0}
+label{display:block;font-weight:600;margin-bottom:6px}
+textarea,input[type=text]{width:100%;box-sizing:border-box;font:13px/1.5 ui-monospace,monospace;padding:8px;border:1px solid #bbb;border-radius:4px}
+button{font:inherit;padding:7px 14px;border:1px solid #444;background:#f4f4f4;border-radius:4px;cursor:pointer}
+button:disabled{color:#888;border-color:#ccc;background:#fafafa;cursor:default}
+button.primary{background:#111;color:#fff;border-color:#111}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.mono{font-family:ui-monospace,monospace}
+.muted{color:#666}
+.q{border-top:1px solid #eee;padding:8px 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.q b{font-weight:600}
+.q .grow{flex:1;min-width:180px}
+.tag{font-size:12px;color:#555;border:1px solid #ccc;border-radius:3px;padding:0 5px}
+.ok{color:#0a7a34}
+.bad{color:#b00020}
+ol{padding-left:20px;margin:8px 0}
+summary{cursor:pointer}
 </style>
 </head>
 <body>
-<div class="shell">
-  <header class="top">
-    <div class="brand"><div class="brand-orb">✦</div><div>HIDDEN QUEST<div class="muted">COSMIC PORTAL</div></div></div>
-    <nav class="nav"><button class="active" data-tab="home">⌂ Home</button><button data-tab="quests">♜ Quests</button><button data-tab="log">◷ Log</button></nav>
-    <div class="top-right"><span class="status off" id="statusPill">● CHƯA KẾT NỐI</span><button class="ghost" id="btnReload" title="Tải lại">↻</button></div>
-  </header>
+<h1>Quest ẩn</h1>
+<p class="sub">Chỉ nhận khối JSON Console. Request đi thẳng từ máy bạn tới Discord; quest khoá vùng đi qua proxy đúng nước.</p>
 
-  <main class="layout">
-    <section>
-      <div class="hero">
-        <div class="eyebrow">✦ QUEST ẨN · KHOÁ VÙNG</div>
-        <h1>Nhận <span class="gradient">Quest Ẩn.</span><br>Không cần <span class="gradient">chơi.</span></h1>
-        <p class="lead">Đăng nhập bằng khối JSON Console, web dò quest ẩn còn khả dụng và nhận hộ bạn. Quest khoá vùng đi proxy đúng nước, quest global đi thẳng.</p>
-        <div class="orb-stage"><div class="orb"><div><b id="orbCount">0</b><span>QUEST ẨN</span></div></div></div>
-        <div class="features">
-          <div class="chip" id="chipTotal">Tổng: 0</div>
-          <div class="chip" id="chipReward">Có quà: 0</div>
-          <div class="chip" id="chipRegion">Khoá vùng: 0</div>
-          <div class="chip ok" id="chipMine">Đã có: 0</div>
-        </div>
-      </div>
-
-      <div class="panel" id="listPanel" style="margin-top:16px">
-        <div class="section-head"><h2>Quest ẩn khả dụng</h2><button class="link" id="btnAll">Nhận tất cả →</button></div>
-        <div class="toolbar">
-          <input id="search" placeholder="Tìm quest hoặc game…">
-          <button class="fbtn on" data-f="all">Tất cả</button>
-          <button class="fbtn" data-f="reward">Có quà</button>
-          <button class="fbtn" data-f="region">Khoá vùng</button>
-          <button class="fbtn" data-f="global">Global</button>
-        </div>
-        <div class="bar"><i id="progress"></i></div>
-        <div id="list"></div>
-      </div>
-    </section>
-
-    <aside class="right">
-      <div class="panel" id="loginPanel">
-        <div class="section-head"><h2>Kết nối tài khoản</h2><span class="chip">1:1 thiết bị</span></div>
-        <div class="muted">Dán khối JSON Console. Không nhận token trần.</div>
-        <div class="field"><input id="tok" type="password" placeholder="Dán khối JSON Console…"></div>
-        <button class="primary" id="btnLogin">Kết nối ngay →</button>
-        <details class="guide" id="guideBox">
-          <summary>Cách lấy khối JSON (3 bước)</summary>
-          <ol>
-            <li>Mở <b>discord.com</b> trên máy đang dùng, đăng nhập sẵn.</li>
-            <li>Bấm <b>F12</b> → tab <b>Console</b> → dán lệnh bên dưới → Enter.</li>
-            <li>Khung hiện ra, bấm <b>Sao chép</b>, rồi dán vào ô trên.</li>
-          </ol>
-          <button class="fbtn" id="btnSnip" style="margin-top:9px">Sao chép lệnh Console</button>
-        </details>
-        <div class="notice">Token chỉ dùng trong trình duyệt của bạn. Quest khoá vùng cần proxy nên riêng bước nhận sẽ qua server.</div>
-      </div>
-
-      <div class="panel" id="dashPanel" style="display:none">
-        <div class="profile">
-          <img class="avatar" id="avatar" alt="avatar">
-          <div class="who"><b id="whoName">—</b><div id="whoId">—</div><div class="muted" id="whoMode"></div></div>
-        </div>
-        <div class="stats">
-          <div class="stat"><span>QUEST ẨN</span><b id="statHidden">0</b></div>
-          <div class="stat"><span>ĐANG HIỆN</span><b id="statShown">0</b></div>
-          <div class="stat"><span>ĐÃ NHẬN</span><b id="statDone">0</b></div>
-        </div>
-      </div>
-
-      <div class="panel" id="logPanel">
-        <div class="section-head"><h2>Nhật ký</h2><button class="link" id="btnClear">Xoá</button></div>
-        <div class="logs" id="logLines">Chưa có hoạt động.</div>
-      </div>
-    </aside>
-  </main>
+<div id="login">
+  <label for="tok">Khối JSON Console</label>
+  <textarea id="tok" rows="4" placeholder="Dán khối JSON Console vào đây"></textarea>
+  <div class="row">
+    <button class="primary" id="btnLogin">Kết nối</button>
+    <span class="muted" id="status">Chưa kết nối</span>
+  </div>
+  <details style="margin-top:12px">
+    <summary>Cách lấy khối JSON</summary>
+    <ol>
+      <li>Mở discord.com trên máy bạn, đăng nhập, bấm F12.</li>
+      <li>Vào tab Console, dán lệnh dưới đây rồi Enter, chờ khung hiện ra.</li>
+      <li>Bấm Sao chép trong khung đó, rồi dán vào ô trên.</li>
+    </ol>
+    <button id="btnSnip">Sao chép lệnh Console</button>
+    <div class="muted" id="snipMsg" style="margin-top:6px"></div>
+  </details>
 </div>
-<div class="toast" id="toast"></div>
+
+<hr/>
+
+<div id="panel" style="display:none">
+  <div class="row" style="justify-content:space-between">
+    <div><b id="whoName">—</b> <span class="muted mono" id="whoId"></span></div>
+    <div class="row">
+      <button id="btnReload">Tải lại danh sách</button>
+      <button id="btnOut">Đăng xuất</button>
+    </div>
+  </div>
+
+  <hr/>
+
+  <div class="row" style="justify-content:space-between">
+    <div><b id="count">0</b> quest ẩn khả dụng</div>
+    <div class="row">
+      <input type="text" id="q" placeholder="Lọc theo tên" style="width:180px;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px"/>
+      <button id="btnAll">Nhận tất cả</button>
+    </div>
+  </div>
+
+  <div id="prog" class="muted" style="margin-top:6px"></div>
+  <div id="list" style="margin-top:8px"></div>
+  <hr/>
+  <div><b>Nhật ký</b></div>
+  <div id="log" class="mono" style="font-size:12px;color:#444;margin-top:6px"></div>
+</div>
+
 <script src="/app.js"></script>
 </body>
 </html>
